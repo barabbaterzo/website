@@ -315,22 +315,24 @@
     <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-bottom:1.8rem">
 
       <div class="form-group" style="margin-bottom:0.9rem">
-        <label>Site title <span style="color:var(--ink3);font-size:0.48rem">(your name shown on the homepage)</span></label>
+        <label>Site title <span style="color:var(--ink3);font-size:0.48rem">(your name, large on the homepage and at the top of every page)</span></label>
         <input type="text" id="sc-title" placeholder="e.g. Tomaso Pignocchi" />
       </div>
 
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
       <div class="form-group" style="margin-bottom:0.9rem">
         <label>Nameplate subtitle <span style="color:var(--ink3);font-size:0.48rem">(under your name in the hero)</span></label>
         <input type="text" id="sc-subtitle" placeholder="e.g. Philosophy · Paris · Kyoto" />
       </div>
+      </div><!-- /hidden: no effect with the new design -->
 
       <div class="form-group" style="margin-bottom:0.9rem">
-        <label>Bio <span style="color:var(--ink3);font-size:0.48rem">(homepage — use new lines for line breaks)</span></label>
+        <label>Bio <span style="color:var(--ink3);font-size:0.48rem">(Philosophy page — each new line starts a new paragraph)</span></label>
         <textarea id="sc-bio" style="min-height:120px" placeholder="I am a Ph.D. candidate…"></textarea>
       </div>
 
       <div class="form-group" style="margin-bottom:1rem">
-        <label>Philosophy portrait <span style="color:var(--ink3);font-size:0.48rem">(shown to the right of the bio on philosophy.html)</span></label>
+        <label>Philosophy portrait <span style="color:var(--ink3);font-size:0.48rem">(left of the bio on the Philosophy page, shown in black and white)</span></label>
         <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-top:0.45rem">
           <div style="width:150px;flex-shrink:0">
             <img id="sc-philo-preview" src="" alt="" style="width:100%;aspect-ratio:3 / 4;object-fit:cover;border:1px solid var(--rule);border-radius:3px;display:none;background:#ece8e1" />
@@ -372,21 +374,19 @@
       </div>
 
       <div class="form-group" style="margin-bottom:0.9rem">
-        <label>Photography intro <span style="color:var(--ink3);font-size:0.48rem">(shown on the photography tab)</span></label>
+        <label>Photography intro <span style="color:var(--ink3);font-size:0.48rem">(next to the title on the Photography page)</span></label>
         <textarea id="sc-photo-intro" style="min-height:60px"></textarea>
       </div>
 
       <div class="form-group" style="margin-bottom:0.9rem">
-        <label>Contact affiliations <span style="color:var(--ink3);font-size:0.48rem">(shown on the contact tab — use new lines)</span></label>
+        <label>Contact affiliations <span style="color:var(--ink3);font-size:0.48rem">(shown on the Contact page — use new lines)</span></label>
         <textarea id="sc-contact" style="min-height:90px"></textarea>
-        <div style="margin-top:0.35rem;font-size:0.48rem;letter-spacing:0.04em;color:var(--ink3);line-height:1.5">
-          Contact colors are now managed in the Elsewhere tab. Use that panel to set a dedicated color for the contact form text and a separate color for Elsewhere links.
-        </div>
       </div>
 
       
 
 
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
       <div style="height:1px;background:var(--rule);margin:1.6rem 0"></div>
       <p class="section-title" style="margin-bottom:0.8rem">Homepage layout</p>
 
@@ -902,6 +902,7 @@
       </div>
       </div>
 
+      </div><!-- /hidden: no effect with the new design -->
       <div style="height:1px;background:var(--rule);margin:1.6rem 0"></div>
       <div class="form-actions">
         <button class="btn primary" onclick="saveContent()">Save content →</button>
@@ -1019,6 +1020,7 @@
     </div>
 
     <!-- BANNER -->
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
     <p class="section-title">Homepage banner</p>
 
     <div class="banner-manager">
@@ -1038,6 +1040,7 @@
       </div>
     </div>
     <input type="file" id="bannerInput" accept="image/*" style="display:none" />
+      </div><!-- /hidden: no effect with the new design -->
 
     <!-- PHOTO PICKER OVERLAY -->
     <div class="modal-bg" id="pickerModal">
@@ -1113,8 +1116,8 @@
 
   
     <!-- Layout S settings -->
-    <div id="layout-s-settings" style="display:none;margin-top:2rem">
-      <p class="section-title" style="margin-bottom:1rem">Layout S &mdash; banner panel settings</p>
+    <div id="layout-s-settings" style="display:block;margin-top:2rem">
+      <p class="section-title" style="margin-bottom:1rem">Homepage photos &mdash; the three panels on the left (shown in black and white)</p>
 
       <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-bottom:1rem">
         <p style="font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem">Pannello 1 &mdash; Philosophy</p>
@@ -1139,13 +1142,15 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s1-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s1-pos-y" oninput="updateLayoutSPreview('s1')" style="width:100%" /></div>
         </div>
 
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
           <div><label>Font etichetta</label><select id="s1-font" style="width:100%;font-size:0.62rem"><option value="">Default</option><option>EB Garamond</option><option>Cormorant Garant</option><option>Playfair Display</option><option>Spectral</option><option>Libre Baskerville</option><option>Inter</option><option>Lato</option><option>DM Mono</option></select></div>
           <div><label>Peso</label><select id="s1-weight" style="width:100%;font-size:0.62rem"><option value="">Default</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option></select></div>
           <div><label>Colore etichetta</label><div style="display:flex;gap:4px"><input type="color" id="cp-s1" value="#ffffff" style="width:32px;height:28px;padding:2px;border:1px solid var(--rule)" oninput="document.getElementById('hex-s1').value=this.value" /><input type="text" id="hex-s1" value="#ffffff" maxlength="7" style="font-family:'DM Mono',monospace;font-size:0.62rem;width:72px" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value))document.getElementById('cp-s1').value=this.value" /></div></div>
           <div><label>Dimensione <span id="v-s1-size">100</span>%</label><input type="range" min="60" max="200" value="100" id="s1-size" oninput="document.getElementById('v-s1-size').textContent=this.value" style="width:100%" /></div>
         </div>
-        <div class="form-group"><label>Testo etichetta</label><input type="text" id="s1-text" value="Philosophy" /></div>
+      </div><!-- /hidden: no effect with the new design -->
+        <div class="form-group"><label>Caption on the photo</label><input type="text" id="s1-text" value="Philosophy" /></div>
       </div>
 
       <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem">
@@ -1171,13 +1176,15 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s2-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s2-pos-y" oninput="updateLayoutSPreview('s2')" style="width:100%" /></div>
         </div>
 
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
           <div><label>Font etichetta</label><select id="s2-font" style="width:100%;font-size:0.62rem"><option value="">Default</option><option>EB Garamond</option><option>Cormorant Garant</option><option>Playfair Display</option><option>Spectral</option><option>Libre Baskerville</option><option>Inter</option><option>Lato</option><option>DM Mono</option></select></div>
           <div><label>Peso</label><select id="s2-weight" style="width:100%;font-size:0.62rem"><option value="">Default</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option></select></div>
           <div><label>Colore etichetta</label><div style="display:flex;gap:4px"><input type="color" id="cp-s2" value="#ffffff" style="width:32px;height:28px;padding:2px;border:1px solid var(--rule)" oninput="document.getElementById('hex-s2').value=this.value" /><input type="text" id="hex-s2" value="#ffffff" maxlength="7" style="font-family:'DM Mono',monospace;font-size:0.62rem;width:72px" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value))document.getElementById('cp-s2').value=this.value" /></div></div>
           <div><label>Dimensione <span id="v-s2-size">100</span>%</label><input type="range" min="60" max="200" value="100" id="s2-size" oninput="document.getElementById('v-s2-size').textContent=this.value" style="width:100%" /></div>
         </div>
-        <div class="form-group"><label>Testo etichetta</label><input type="text" id="s2-text" value="Photography" /></div>
+      </div><!-- /hidden: no effect with the new design -->
+        <div class="form-group"><label>Caption on the photo</label><input type="text" id="s2-text" value="Photography" /></div>
       </div>
 
       <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-top:1rem">
@@ -1203,13 +1210,15 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s3-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s3-pos-y" oninput="updateLayoutSPreview('s3')" style="width:100%" /></div>
         </div>
 
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
           <div><label>Font etichetta</label><select id="s3-font" style="width:100%;font-size:0.62rem"><option value="">Default</option><option>EB Garamond</option><option>Cormorant Garant</option><option>Playfair Display</option><option>Spectral</option><option>Libre Baskerville</option><option>Inter</option><option>Lato</option><option>DM Mono</option></select></div>
           <div><label>Peso</label><select id="s3-weight" style="width:100%;font-size:0.62rem"><option value="">Default</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option></select></div>
           <div><label>Colore etichetta</label><div style="display:flex;gap:4px"><input type="color" id="cp-s3" value="#ffffff" style="width:32px;height:28px;padding:2px;border:1px solid var(--rule)" oninput="document.getElementById('hex-s3').value=this.value" /><input type="text" id="hex-s3" value="#ffffff" maxlength="7" style="font-family:'DM Mono',monospace;font-size:0.62rem;width:72px" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value))document.getElementById('cp-s3').value=this.value" /></div></div>
           <div><label>Dimensione <span id="v-s3-size">100</span>%</label><input type="range" min="60" max="200" value="100" id="s3-size" oninput="document.getElementById('v-s3-size').textContent=this.value" style="width:100%" /></div>
         </div>
-        <div class="form-group"><label>Testo etichetta</label><input type="text" id="s3-text" value="Elsewhere" /></div>
+      </div><!-- /hidden: no effect with the new design -->
+        <div class="form-group"><label>Caption on the photo</label><input type="text" id="s3-text" value="Elsewhere" /></div>
       </div>
 
       <div style="margin-top:1rem">
@@ -1225,8 +1234,7 @@
     <p class="section-title">Elsewhere page</p>
     <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-bottom:1.8rem">
       <div style="margin-bottom:0.9rem;font-size:0.56rem;line-height:1.7;color:var(--ink3)">
-        Configure the Elsewhere page intro, the typography of the links list, and the links themselves.
-        The dividers on the site are now matched to the thin publication separators used on philosophy.html.
+        The intro text and the list of links on the Elsewhere page. The photo on the left of that page is the third homepage photo (Photos tab).
       </div>
 
       <p style="font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem">Intro text</p>
@@ -1234,6 +1242,7 @@
         <label>Intro text</label>
         <textarea id="elsewhere-intro-text" rows="4" placeholder="A selection of external profiles, institutional pages, and online platforms."></textarea>
       </div>
+      <div hidden><!-- hidden: these settings have no effect with the new design -->
       <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:1.25rem">
         <div><label>Intro font</label><select id="elsewhere-intro-font" style="width:100%;font-size:0.62rem"><option value="">Default</option><option>EB Garamond</option><option>Cormorant Garant</option><option>Playfair Display</option><option>Spectral</option><option>Libre Baskerville</option><option>Inter</option><option>Lato</option><option>DM Mono</option><option>Source Sans 3</option><option>New Computer Modern</option></select></div>
         <div><label>Intro weight</label><select id="elsewhere-intro-weight" style="width:100%;font-size:0.62rem"><option value="">Default</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option></select></div>
@@ -1264,6 +1273,7 @@
           <input type="text" id="hex-contact-form-text" placeholder="#1a1814" maxlength="7" style="font-family:'DM Mono',monospace;font-size:0.62rem;width:90px" oninput="var p=document.getElementById('cp-contact-form-text');if(/^#[0-9a-fA-F]{6}$/.test(this.value))p.value=this.value" />
         </div>
       </div>
+      </div><!-- /hidden: no effect with the new design -->
 
       <p style="font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem">Links list</p>
       <div id="elsewhere-links-editor" style="display:grid;gap:0.75rem;margin-bottom:1rem"></div>
@@ -1969,7 +1979,7 @@
     function setLayout(s) {
       currentLayout = s;
       const sSettings = document.getElementById('layout-s-settings');
-      if (sSettings) sSettings.style.display = s === 's' ? 'block' : 'none';
+      if (sSettings) sSettings.style.display = 'block'; /* always shown: these are the homepage photos */
       document.querySelectorAll('.layout-opt').forEach(b => {
         const active = b.dataset.layout === s;
         b.style.borderColor = active ? 'var(--ink)' : 'var(--rule)';

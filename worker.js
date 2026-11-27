@@ -1,8 +1,5 @@
 import { EmailMessage } from 'cloudflare:email';
 
-const CF_SPACE    = 'fejt7dmbrv9e';
-const CF_DELIVERY = 'tOHgPb2AaW4raBzCEnxzs5QhFMnNdyOGJDF3sTKGAgc';
-
 /* ── In-memory rate limiter (per Worker instance, resets on cold start) ──
    Cloudflare Workers have many instances, so this is a soft limit.
    KV-based limiting below is the stronger version. */
@@ -34,35 +31,6 @@ function escapeHtml(value = '') {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-async function getLayout(env) {
-  /* Try KV cache first */
-  if (env.KV) {
-    const cached = await env.KV.get('layout').catch(() => null);
-    if (cached) return cached;
-  }
-
-  /* Fetch from Contentful */
-  try {
-    const r = await fetch(
-      `https://cdn.contentful.com/spaces/${CF_SPACE}/environments/master/entries?content_type=siteContent&fields.key=main&limit=1`,
-      { headers: { Authorization: `Bearer ${CF_DELIVERY}` } }
-    );
-    if (!r.ok) return 'a';
-    const data = await r.json();
-    const layout = (data.items?.[0]?.fields?.heroStyle || 'a').toLowerCase();
-
-    /* Cache in KV for 5 minutes (KV's minimum is 60s; 5 min keeps
-       daily writes well inside the free-plan limit). A layout change
-       made in the admin shows up for visitors within 5 minutes. */
-    if (env.KV) {
-      env.KV.put('layout', layout, { expirationTtl: 300 }).catch(() => {});
-    }
-    return layout;
-  } catch {
-    return 'a';
-  }
 }
 
 async function handleContact(request, env) {
@@ -180,34 +148,6 @@ export default {
     /* Contact form API */
     if (url.pathname === '/api/contact')
       return handleContact(request, env);
-
-    /* For homepage: inject layout class server-side using HTMLRewriter */
-    if (url.pathname === '/' || url.pathname === '/index.html') {
-      const [assetResponse, layout] = await Promise.all([
-        env.ASSETS.fetch(request),
-        getLayout(env)
-      ]);
-
-      if (!assetResponse.ok) return assetResponse;
-
-      /* Use HTMLRewriter to inject class into <body> — streaming, no buffering */
-      return new HTMLRewriter()
-        .on('body', {
-          element(el) {
-            /* Replace ly-* class with the correct one */
-            const existing = el.getAttribute('class') || '';
-            const cleaned  = existing.replace(/\bly-\S+/g, '').trim();
-            el.setAttribute('class', (cleaned + ' ly-' + layout).trim());
-          }
-        })
-        .transform(new Response(assetResponse.body, {
-          headers: {
-            ...Object.fromEntries(assetResponse.headers),
-            'content-type': 'text/html; charset=utf-8',
-            'cache-control': 'no-store',
-          }
-        }));
-    }
 
     return env.ASSETS.fetch(request);
   }

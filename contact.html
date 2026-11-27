@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomaso Pignocchi — Contact</title>
+  <meta name="description" content="Write to Tomaso Pignocchi for inquiries, collaborations and print requests." />
+  <link rel="canonical" href="https://tomasopignocchi.com/contact.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tomaso Pignocchi" />
+  <meta property="og:title" content="Tomaso Pignocchi — Contact" />
+  <meta property="og:description" content="Write to Tomaso Pignocchi for inquiries, collaborations and print requests." />
+  <meta property="og:url" content="https://tomasopignocchi.com/contact.html" />
+  <meta property="og:image" content="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1200&amp;h=630&amp;fit=fill&amp;fm=jpg&amp;q=80" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <div class="tp-page">
+    <header class="tp-header tp-grid">
+      <a class="tp-brand" href="/" data-site-title>Tomaso Pignocchi</a>
+      <nav class="tp-nav tp-label" aria-label="Main">
+        <a href="philosophy.html">Philosophy</a>
+        <a href="photography.html">Photography</a>
+        <a href="elsewhere.html">Elsewhere</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </nav>
+    </header>
+
+    <main class="tp-grid">
+      <div class="tp-contact-left">
+        <h1 class="tp-display">Contact</h1>
+        <div class="tp-contact-text">
+          <p>For inquiries, collaborations, and print requests, feel free to write.</p>
+          <p class="tp-affiliation" id="affiliation" hidden></p>
+        </div>
+      </div>
+
+      <div class="tp-contact-right">
+        <form class="tp-form" id="contactForm" method="POST" action="/api/contact">
+          <!-- anti-spam: hidden from people, filled in by bots -->
+          <div class="tp-hp" aria-hidden="true">
+            <label for="cf-hp">Leave this field empty</label>
+            <input type="text" id="cf-hp" name="hp" autocomplete="off" tabindex="-1" />
+          </div>
+          <div class="tp-field">
+            <label for="cf-name">Name</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="200" />
+          </div>
+          <div class="tp-field">
+            <label for="cf-email">Email</label>
+            <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="320" />
+          </div>
+          <div class="tp-field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="5" required maxlength="5000"></textarea>
+          </div>
+          <button class="tp-send" id="cfSubmit" type="submit">Send message</button>
+        </form>
+        <p class="tp-form-msg" id="formMsg" role="status" aria-live="polite" hidden></p>
+      </div>
+    </main>
+
+    <footer class="tp-footer tp-grid">
+      <span>© <span data-year>2026</span> <span data-site-title>Tomaso Pignocchi</span></span>
+    </footer>
+  </div>
+
+  <script src="/js/site.js"></script>
+  <script>
+    (async () => {
+      try {
+        const [ss, sc] = await Promise.all([TP.main('siteSettings'), TP.main('siteContent')]);
+        TP.common(ss);
+        const txt = String((sc && sc.contactInfo) || '').trim();
+        const aff = document.getElementById('affiliation');
+        if (txt) { aff.innerHTML = TP.esc(txt).replace(/\n+/g, '<br />'); aff.hidden = false; }
+      } catch (e) { console.warn('Content could not be loaded', e); }
+    })();
+
+    const form = document.getElementById('contactForm');
+    const msg = document.getElementById('formMsg');
+    const btn = document.getElementById('cfSubmit');
+    const loadedAt = Date.now();
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.hidden = true; msg.classList.remove('is-error');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      const fd = new FormData(form);
+      fd.set('el', String(Date.now() - loadedAt)); /* anti-spam: time spent on the page */
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(fd).toString()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+        form.hidden = true;
+        msg.textContent = 'Thank you — I’ll get back to you soon.';
+        msg.hidden = false;
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Send message';
+        msg.textContent = (err && err.message) || 'Something went wrong. Please try again.';
+        msg.classList.add('is-error');
+        msg.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
