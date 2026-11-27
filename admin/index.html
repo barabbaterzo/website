@@ -254,6 +254,19 @@
     .uploading-indicator.visible { display: flex; }
 
     @media (max-width: 580px) {
+      /* phone: tab bar scrolls sideways instead of widening the page */
+      .admin-tabs { padding: 0 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .admin-tab { flex: 0 0 auto; padding: 0.9rem 0.8rem 0.8rem; }
+      .pub-edit-grid { grid-template-columns: 1fr 1fr; }
+      .pub-edit-grid > .form-group:first-child, .pub-edit-grid > .form-group:nth-child(2), .pub-edit-actions { grid-column: 1 / -1; }
+      .pub-edit-actions { flex-wrap: wrap; }
+      .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .layout-opt { min-width: 0; }
+      .ty-row { flex-wrap: wrap; }
+      [style*="grid-template-columns:1fr 1fr"], [style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+      .ty-field { min-width: 0; flex-basis: 100% !important; }
+      .ty-row > * { min-width: 0; }
+      .ty-section { min-width: 0; }
       .admin-body { padding: 1rem; }
       .form-grid { grid-template-columns: 1fr; }
       .form-preview { flex-direction: column; }
@@ -346,11 +359,11 @@
               <div style="display:flex;gap:1.2rem;margin-top:0.7rem;align-items:center">
                 <div style="flex:1">
                   <label style="margin-bottom:0.25rem;display:block">Horizontal — <span id="posXVal">50</span>%</label>
-                  <input type="range" id="posX" min="0" max="100" value="50" style="width:100%" oninput="updateCrop()" />
+                  <input type="range" id="posX" min="0" max="100" value="50" style="width:100%" />
                 </div>
                 <div style="flex:1">
                   <label style="margin-bottom:0.25rem;display:block">Vertical — <span id="posYVal">38</span>%</label>
-                  <input type="range" id="posY" min="0" max="100" value="38" style="width:100%" oninput="updateCrop()" />
+                  <input type="range" id="posY" min="0" max="100" value="38" style="width:100%" />
                 </div>
               </div>
             </div>
@@ -377,7 +390,7 @@
       <div style="height:1px;background:var(--rule);margin:1.6rem 0"></div>
       <p class="section-title" style="margin-bottom:0.8rem">Homepage layout</p>
 
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1.4rem">
+      <div class="layout-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1.4rem">
         <button class="layout-opt" data-layout="a" onclick="setLayout('a')"
           style="padding:6px 4px;font-size:0.44rem;letter-spacing:0.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:3px;background:var(--paper);cursor:pointer;text-align:center">
           <div style="display:grid;grid-template-columns:1fr 1fr;height:40px;margin-bottom:3px;gap:2px"><div style="background:#888;border-radius:2px"></div><div style="background:#ddd;border-radius:2px"></div></div>
@@ -636,7 +649,7 @@
             </div>
             <div class="ty-field" style="flex:1">
               <label>Interlinea <span id="v-sz-lh-bio">178</span>%</label>
-              <input type="range" min="100" max="300" value="178" step="1" id="sz-lh-bio" oninput="syncSize('sz-bio-lh')" style="width:100%" />
+              <input type="range" min="100" max="300" value="178" step="1" id="sz-lh-bio" oninput="document.getElementById('v-sz-lh-bio').textContent=this.value" style="width:100%" />
             </div>
           </div>
         </div>
@@ -1084,17 +1097,10 @@
           <label>Caption (optional)</label>
           <textarea id="fCaption" placeholder="A short description shown in lightbox"></textarea>
         </div>
-        <div class="form-group">
-          <label>Featured on homepage</label>
-          <select id="fFeatured">
-            <option value="false">No</option>
-            <option value="true">Yes</option>
-          </select>
-        </div>
       </div>
       <div class="form-actions">
         <button class="btn primary" onclick="savePhoto()">Save photo →</button>
-        <button class="btn ghost" onclick="cancelForm()">Cancel</button>
+        <button class="btn ghost" onclick="photoQueue = []; cancelForm()">Cancel</button>
       </div>
     </div>
 
@@ -1431,10 +1437,17 @@
     });
     fileInput.addEventListener('change', () => handleFiles(fileInput.files));
 
+    let photoQueue = [];
     function handleFiles(files) {
       if (!files.length) return;
-      /* show form for first file; queue rest for later */
-      showMetaForm(files[0]);
+      /* one form per photo: show the first, keep the others in a queue */
+      photoQueue = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif)$/i.test(f.name));
+      if (!photoQueue.length) return;
+      showMetaForm(photoQueue.shift());
+    }
+    function nextQueuedPhoto() {
+      if (photoQueue.length) { showMetaForm(photoQueue.shift()); return true; }
+      return false;
     }
 
     function showMetaForm(file) {
@@ -1443,13 +1456,12 @@
       pendingUrl = URL.createObjectURL(file);
 
       document.getElementById('previewImg').src = pendingUrl;
-      document.getElementById('previewFilename').textContent = file.name;
+      document.getElementById('previewFilename').textContent = file.name + (photoQueue.length ? `  (${photoQueue.length} more to go)` : '');
       document.getElementById('fTitle').value    = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
       document.getElementById('fYear').value     = new Date().getFullYear();
       document.getElementById('fLocation').value = '';
       document.getElementById('fSeries').value   = '';
       document.getElementById('fCaption').value  = '';
-      document.getElementById('fFeatured').value = 'false';
 
       /* populate series datalist */
       const dl = document.getElementById('seriesList');
@@ -1465,8 +1477,9 @@
     }
 
     function cancelForm() {
-      document.getElementById('metaForm').classList.remove('visible');
       pendingFile = null;
+      if (nextQueuedPhoto()) return;
+      document.getElementById('metaForm').classList.remove('visible');
       fileInput.value = '';
     }
 
@@ -1478,7 +1491,7 @@
       const year     = parseInt(document.getElementById('fYear').value) || null;
       const location = document.getElementById('fLocation').value.trim();
       const caption  = document.getElementById('fCaption').value.trim();
-      const featured = document.getElementById('fFeatured').value === 'true';
+      const featured = false; /* option removed: no page uses it */
 
       const ind = document.getElementById('uploadingIndicator');
       const indText = document.getElementById('uploadingText');
@@ -1523,18 +1536,8 @@
           const entry = await r.json();
           if (!r.ok) throw new Error(entry.message || 'Failed to create entry');
 
-          /* publish */
-          await fetch(
-            `https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries/${entry.sys.id}/published`,
-            {
-              method: 'PUT',
-              headers: {
-                Authorization: `Bearer ${c.mgmtToken}`,
-                'Content-Type': 'application/vnd.contentful.management.v1+json',
-                'X-Contentful-Version': entry.sys.version
-              }
-            }
-          );
+          /* publish (throws if Contentful refuses, so the error is shown) */
+          await CF.publishEntry(entry.sys.id, entry.sys.version);
 
           if (series) seriesNames.add(series);
           await loadPhotos();
@@ -1568,7 +1571,7 @@
     async function loadPhotos() {
       let list = [];
       if (CF.hasReadAccess()) {
-        try { list = await CF.get('photo') || []; } catch {}
+        try { list = await CF.getFresh('photo') || []; } catch {}
       } else {
         list = JSON.parse(sessionStorage.getItem('tp_local_photos') || '[]');
       }
@@ -1806,7 +1809,7 @@
     }
 
     async function getMainEntry(contentTypeId) {
-      const items = await CF.get(contentTypeId);
+      const items = await CF.getFresh(contentTypeId);
       if (!items || !items.length) return null;
       return items.find(item => item && item.key === 'main') || items[0];
     }
@@ -2134,10 +2137,10 @@
     async function loadContent() {
       if (!CF.hasReadAccess()) return;
       try {
-        const items = await CF.get('siteContent');
+        const items = await CF.getFresh('siteContent');
         const sc = (items && items.find(item => item && item.key === 'main')) || (items && items.length ? items[0] : null);
 
-        const settings = await CF.get('siteSettings');
+        const settings = await CF.getFresh('siteSettings');
         const ss = (settings && settings.find(item => item && item.key === 'main')) || (settings && settings.length ? settings[0] : null);
         const contentUi = { ...(sc || {}), ...(ss || {}) };
 
@@ -2151,7 +2154,7 @@
         loadTypographyToAdmin({ ...(contentUi || {}), secondaryTitleSize: (ss && ss.secondaryTitleSize) || undefined, logoSize: (ss && ss.logoSize) || (contentUi && contentUi.logoSize) });
         loadExtraTypographyToAdmin(ss);
         loadColorsToAdmin(contentUi);
-        setPhilosophyPortrait((ss && ss.philosophyPortraitUrl) || '', false);
+        setPhilosophyPortrait((ss && ss.philosophyPortraitUrl) || '', true);
       } catch(e) { console.warn('loadContent error', e); }
       initCropPreview();
     }
@@ -2255,7 +2258,7 @@
     async function loadPubs() {
       if (!CF.hasReadAccess()) return;
       try {
-        pubsCache = await CF.get('publication', { order: 'fields.order,-fields.year' }) || [];
+        pubsCache = await CF.getFresh('publication', { order: 'fields.order,-fields.year' }) || [];
         sortPubsCache();
         renderPubAdminList();
       } catch(e) { console.warn('loadPubs error', e); }
@@ -2300,7 +2303,7 @@
       try {
         const msg = document.getElementById('pubImportMsg');
         const c = CF.cfg();
-        const existing = await CF.get('publication', { order: 'fields.order,-fields.year' }) || [];
+        const existing = await CF.getFresh('publication', { order: 'fields.order,-fields.year' }) || [];
         const existingKeys = new Set(existing.map(normalizePubKey));
         const missing = STATIC_PUBLICATIONS_SEED.filter(pub => !existingKeys.has(normalizePubKey(pub)));
         if (!missing.length) {
@@ -2380,10 +2383,7 @@
         );
         const entry = await r.json();
         if (!r.ok) throw new Error(entry.message);
-        await fetch(`https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries/${entry.sys.id}/published`,
-          { method: 'PUT', headers: { Authorization: `Bearer ${c.mgmtToken}`,
-            'Content-Type': 'application/vnd.contentful.management.v1+json',
-            'X-Contentful-Version': entry.sys.version }});
+        await CF.publishEntry(entry.sys.id, entry.sys.version);
         ['pub-title','pub-venue','pub-year','pub-link'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('pub-forthcoming').value = 'false';
         document.getElementById('pub-type').value = 'article';
@@ -2403,7 +2403,7 @@
     async function loadTalks() {
       if (!CF.hasReadAccess()) return;
       try {
-        talksCache = await CF.get('talk', { order: '-fields.year' }) || [];
+        talksCache = await CF.getFresh('talk', { order: '-fields.year' }) || [];
         renderTalkAdminList();
       } catch(e) { console.warn('loadTalks error', e); }
     }
@@ -2449,10 +2449,7 @@
         );
         const entry = await r.json();
         if (!r.ok) throw new Error(entry.message);
-        await fetch(`https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries/${entry.sys.id}/published`,
-          { method: 'PUT', headers: { Authorization: `Bearer ${c.mgmtToken}`,
-            'Content-Type': 'application/vnd.contentful.management.v1+json',
-            'X-Contentful-Version': entry.sys.version }});
+        await CF.publishEntry(entry.sys.id, entry.sys.version);
         ['talk-title','talk-venue','talk-year'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('talk-upcoming').value = 'false';
         await loadTalks();
@@ -2545,7 +2542,7 @@
     async function loadElsewhere() {
       if (!CF.hasReadAccess()) return;
       try {
-        const settings = await CF.get('siteSettings');
+        const settings = await CF.getFresh('siteSettings');
         const s = (settings && settings.find(item => item && item.key === 'main')) || (settings && settings.length ? settings[0] : null);
         if (!s) { elsewhereLinksState = []; renderElsewhereLinksEditor(); return; }
 
@@ -2670,7 +2667,7 @@
       const c = CF.cfg();
       const existing = await CF.mgmt('GET', `/entries/${id}`);
       const mergedFields = { ...(existing.fields || {}) };
-      Object.entries(fields).forEach(([k,v]) => { mergedFields[k] = { 'en-US': v }; });
+      Object.entries(fields).forEach(([k,v]) => { if (v === '' || v === null || v === undefined) delete mergedFields[k]; else mergedFields[k] = { 'en-US': v }; });
       const updR = await fetch(`https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries/${id}`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${c.mgmtToken}`, 'Content-Type': 'application/vnd.contentful.management.v1+json', 'X-Contentful-Version': existing.sys.version },
@@ -2852,7 +2849,7 @@
     async function loadLayoutS() {
       if (!CF.hasReadAccess()) return;
       try {
-        const [ss, photoList] = await Promise.all([CF.get('siteSettings'), CF.get('photo')]);
+        const [ss, photoList] = await Promise.all([CF.getFresh('siteSettings'), CF.getFresh('photo')]);
         /* Populate photo picker grids */
         ['s1','s2','s3'].forEach(p => {
           const grid = document.getElementById(p+'-picker-grid');

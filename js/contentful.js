@@ -79,6 +79,51 @@ const CF = (() => {
     });
   }
 
+  /* ── Fresh read for the admin ──
+     The Delivery API is a cached public copy that can lag a few seconds behind
+     a save. When the management token is present (admin), read straight from the
+     Management API so the admin always shows what was just saved. Same return
+     shape as get(); falls back to get() if anything goes wrong. */
+  async function getFresh(contentType, params = {}) {
+    if (!hasWriteAccess()) return get(contentType, params);
+    try {
+      const qs = new URLSearchParams({ content_type: contentType, limit: 1000, ...params });
+      const data = await mgmt('GET', `/entries?${qs}`);
+      const loc = v => (v && typeof v === 'object' && 'en-US' in v) ? v['en-US'] : v;
+      const items = (data.items || []).filter(it => !(it.sys && it.sys.archivedVersion));
+      /* resolve linked assets */
+      const ids = new Set();
+      items.forEach(it => Object.values(it.fields || {}).forEach(v => {
+        const x = loc(v); if (x && x.sys && x.sys.linkType === 'Asset') ids.add(x.sys.id);
+      }));
+      const assets = {};
+      const idList = [...ids];
+      for (let i = 0; i < idList.length; i += 50) {
+        const chunk = idList.slice(i, i + 50);
+        const a = await mgmt('GET', `/assets?${new URLSearchParams({ 'sys.id[in]': chunk.join(','), limit: 100 })}`);
+        (a.items || []).forEach(asset => {
+          const file = loc(asset.fields && asset.fields.file);
+          if (!file || !file.url) return;
+          const url = 'https:' + file.url;
+          assets[asset.sys.id] = url;
+          const im = file.details && file.details.image;
+          if (im && im.width && im.height) assetDims[url] = { w: im.width, h: im.height };
+        });
+      }
+      return items.map(it => {
+        const f = { _id: it.sys.id };
+        for (const [k, v] of Object.entries(it.fields || {})) {
+          const x = loc(v);
+          f[k] = (x && x.sys && x.sys.linkType === 'Asset') ? (assets[x.sys.id] || null) : x;
+        }
+        return f;
+      });
+    } catch (e) {
+      console.warn('getFresh failed, using cached copy', e);
+      return get(contentType, params);
+    }
+  }
+
   /* ── Management API (admin write) ── */
   async function mgmt(method, path, body) {
     const c = cfg();
@@ -131,26 +176,36 @@ const CF = (() => {
       }
     });
 
-    /* 3. process */
+    /* 3. process — large photos can take a while, so wait until Contentful
+          has actually finished (the file gets a URL), up to 2 minutes */
     await mgmt('PUT', `/assets/${asset.sys.id}/files/en-US/process`, null);
-    await new Promise(r => setTimeout(r, 3000)); /* wait for processing */
+    let processed = null;
+    for (let i = 0; i < 120; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+      processed = await mgmt('GET', `/assets/${asset.sys.id}`);
+      const f = processed.fields && processed.fields.file && processed.fields.file['en-US'];
+      if (f && f.url) break;
+      processed = null;
+    }
+    if (!processed) throw new Error('Contentful is still processing the image — try again in a minute');
 
-    /* 4. publish with correct version */
-    const processed = await mgmt('GET', `/assets/${asset.sys.id}`);
+    /* 4. publish with the current version (retry once if it changed meanwhile) */
     const cfgNow = cfg();
-    const pubResp = await fetch(
-      `https://api.contentful.com/spaces/${cfgNow.spaceId}/environments/master/assets/${asset.sys.id}/published`,
-      {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${cfgNow.mgmtToken}`,
-          'X-Contentful-Version': processed.sys.version,
-          'Content-Type': 'application/vnd.contentful.management.v1+json'
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const pubResp = await fetch(
+        `https://api.contentful.com/spaces/${cfgNow.spaceId}/environments/master/assets/${asset.sys.id}/published`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${cfgNow.mgmtToken}`,
+            'X-Contentful-Version': processed.sys.version,
+            'Content-Type': 'application/vnd.contentful.management.v1+json'
+          }
         }
-      }
-    );
-    if (!pubResp.ok) {
+      );
+      if (pubResp.ok) return asset.sys.id;
       const err = await pubResp.json().catch(() => ({}));
+      if (pubResp.status === 409 && attempt === 0) { processed = await mgmt('GET', `/assets/${asset.sys.id}`); continue; }
       throw new Error(err.message || 'Asset publish failed');
     }
     return asset.sys.id;
@@ -495,5 +550,5 @@ const CF = (() => {
     return results;
   }
 
-  return { cfg, saveCfg, hasReadAccess, hasWriteAccess, isConnected, get, dims, img, mgmt, publishEntry, uploadAsset, createEntry, updateEntry, deleteEntry, createContentTypes };
+  return { cfg, saveCfg, hasReadAccess, hasWriteAccess, isConnected, get, getFresh, dims, img, mgmt, publishEntry, uploadAsset, createEntry, updateEntry, deleteEntry, createContentTypes };
 })();

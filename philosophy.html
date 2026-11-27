@@ -172,7 +172,7 @@
     <p class="pub-group-label">Peer-Reviewed Articles</p>
     <ul class="pub-list" id="pubListArticles">
       <li><span class="pub-year">2026</span><span class="pub-title">«No Room for Play»: Anatomy of a Reactive Fantasy<span class="pub-tag">forthcoming</span><span class="pub-venue">Pòlemos. Materiali di filosofia e critica sociale, vol. 2/25</span></span></li>
-      <li><span class="pub-year">2026</span><span class="pub-title">Question de perspectives. Images, formes de vie et transformation philosophique entre Wittgenstein et Nietzsche<span class="pub-tag">forthcoming</span><span class="pub-venue">Transversalités, vol. 179</span></span></li>
+      <li><span class="pub-year">2026</span><span class="pub-title"><a href="https://doi.org/10.3917/trans.179.0195" target="_blank">Une question de perspectives. Images, formes de vie et transformation philosophique entre Wittgenstein et Nietzsche</a><span class="pub-venue">Transversalités, vol. 179, pp. 205-217</span></span></li>
       <li><span class="pub-year">2026</span><span class="pub-title"><a href="https://link.springer.com/article/10.1007/s11245-026-10398-2" target="_blank">When Rivers are Just Rivers: A Buddhist-Wittgensteinian Framework for a Non-Foundational Epistemology</a><span class="pub-venue">Topoi, vol. 45/2</span></span></li>
       <li><span class="pub-year">2025</span><span class="pub-title"><a href="https://link.springer.com/epdf/10.1007/s11229-024-04857-9?sharing_token=eWPcmhCATbF0bETTNvtLqfe4RwlQNchNByi7wbcMAY4u8QU-fGvgMQcyub6FGk_b71uQTswrL5BDaND01PIlWsqX2l1bdDHN7kGH1Wi1gxerC7FchvXAb-sIqROEfatNg7ZEZWv6GKek6RnxZ_rqDGzgd1fivCEPFaZCH9B-d0Q%3D" target="_blank">Beyond Belief: Deep Disagreement and Conversion in Wittgenstein's Philosophy</a><span class="pub-venue">Synthese, vol. 205, art. 39, pp. 1–25</span></span></li>
       <li><span class="pub-year">2025</span><span class="pub-title"><a href="https://philpapers.org/rec/PIGISI" target="_blank">«Il serpentesco inganno»: Linguaggio, illusione e conoscenza in Hamann e Wittgenstein</a><span class="pub-venue">Annuario filosofico, vol. 40, pp. 78–107</span></span></li>
@@ -184,6 +184,10 @@
     <div id="pubChaptersSection" style="display:none">
       <p class="pub-group-label" style="margin-top:1.8rem;">Book Chapters</p>
       <ul class="pub-list" id="pubListChapters"></ul>
+    </div>
+    <div id="talksSection" style="display:none">
+      <p class="pub-group-label" style="margin-top:1.8rem;">Talks</p>
+      <ul class="pub-list" id="talkList"></ul>
     </div>
   </div>
 </section>
@@ -333,6 +337,23 @@
             const section = document.getElementById('pubChaptersSection');
             if (section) section.style.display = 'none';
           }
+        }
+
+        /* Load talks (added from the admin's Talks tab) */
+        const talks = await cfGet('talk', { order: '-fields.year' });
+        const talksSection = document.getElementById('talksSection');
+        if (talks && talks.length && talksSection) {
+          const esc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          const typeLabel = { invited: 'invited', keynote: 'keynote' };
+          talks.sort((a, b) => (b.upcoming ? 1 : 0) - (a.upcoming ? 1 : 0) || (b.year || 0) - (a.year || 0) || (a.order || 0) - (b.order || 0));
+          document.getElementById('talkList').innerHTML = talks.map(t =>
+            '<li><span class="pub-year">' + esc(t.year || '') + '</span><span class="pub-title">' + esc(t.title) +
+            (t.upcoming ? '<span class="pub-tag">upcoming</span>' : '') +
+            (typeLabel[t.talkType] ? '<span class="pub-tag">' + typeLabel[t.talkType] + '</span>' : '') +
+            (t.venue ? '<span class="pub-venue">' + esc(t.venue) + '</span>' : '') + '</span></li>').join('');
+          talksSection.style.display = '';
+        } else if (talksSection) {
+          talksSection.style.display = 'none';
         }
       } catch(e) { console.warn('Load error:', e.message); }
     })();

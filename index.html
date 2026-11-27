@@ -426,6 +426,7 @@
     .contact-mark{width:34px;height:auto;display:block}
     .contact-mark-dark{display:none}
     .contact-note{font-family:'Inter',sans-serif;font-size:1rem;line-height:1.8;margin:0;max-width:28rem;color:var(--color-contact,var(--page-ink))}
+    .contact-affiliation{margin-top:1rem;opacity:.8}
     .contact-elsewhere{display:flex;flex-direction:column;gap:0.4rem}
     .contact-elsewhere-label{font-size:0.5rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-contact-muted,var(--page-ink3))}
     .contact-elsewhere-links{display:flex;flex-direction:column;gap:0.25rem}
@@ -738,6 +739,7 @@
             <img src="assets/asterisco-white.svg" alt="" aria-hidden="true" class="contact-mark contact-mark-dark" />
           </div>
           <p class="contact-note">For inquiries, collaborations, and print requests, feel free to write.</p>
+          <p class="contact-note contact-affiliation" id="contactAffiliation" style="display:none"></p>
           <div class="contact-elsewhere" id="contactElsewhere" style="display:none">
             <div class="contact-elsewhere-label">Elsewhere</div>
             <div class="contact-elsewhere-links" id="contactElsewhereLinks"></div>
@@ -928,6 +930,15 @@
       if (sc.bioText) {
         const el = document.getElementById('bioText');
         if (el) el.innerHTML = sc.bioText.replace(/\n/g,'<br>');
+      }
+      /* "Contact affiliation" from the admin, shown under the contact note */
+      {
+        const aff = document.getElementById('contactAffiliation');
+        const txt = (sc.contactInfo || '').trim();
+        if (aff) {
+          aff.innerHTML = txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+          aff.style.display = txt ? '' : 'none';
+        }
       }
       if (sc.heroPosX != null && sc.heroPosY != null) {
         document.documentElement.style.setProperty('--hero-pos', sc.heroPosX+'% '+sc.heroPosY+'%');
