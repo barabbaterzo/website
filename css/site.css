@@ -236,7 +236,10 @@ a:hover { color: #000; }
   .tp-footer { margin-top: 72px; font-size: 11px; }
   /* Philosophy: portrait at the old size (230 px, 3:4), text beside it */
   .tp-grid-portrait { grid-template-columns: 230px minmax(0, 1fr); column-gap: 56px; }
-  .tp-grid-portrait .tp-portrait { aspect-ratio: 3 / 4; max-width: 230px; }
+  /* the portrait is exactly as tall as the bio beside it */
+  .tp-grid-portrait { align-items: stretch; }
+  .tp-grid-portrait > div:first-child { position: relative; min-height: 240px; }
+  .tp-grid-portrait .tp-portrait { aspect-ratio: auto; position: absolute; inset: 6px 0 7px 0; max-width: 230px; } /* lines up with the top of the first line and the baseline of the last */
 }
 
 /* Philosophy: the title sits on its own line, above the portrait and the bio */
