@@ -214,6 +214,9 @@
     .pub-admin-empty { font-size: 0.6rem; color: var(--ink3); padding: 1rem 0; }
 
     .pub-edit-grid { display:grid; grid-template-columns: 2fr 1.4fr 0.7fr 1fr 1.4fr 0.9fr 0.8fr auto; gap: 0.55rem; align-items:end; width:100%; }
+    .pub-edit-grid .pub-edit-wide { grid-column: 1 / -2; }
+    .pub-edit-grid .pub-edit-wide + .pub-edit-wide { grid-column: 1 / -2; }
+    .pub-edit-grid .pub-edit-actions { grid-column: -2 / -1; grid-row: 1; }
     .pub-edit-actions { display:flex; gap:0.45rem; align-items:center; justify-content:flex-end; }
     .pub-mini { font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.45rem 0.55rem; border: 1px solid var(--rule); border-radius: 2px; background: white; cursor: pointer; }
     .pub-mini.danger { color: var(--red); border-color: var(--red); }
@@ -259,6 +262,8 @@
       .admin-tab { flex: 0 0 auto; padding: 0.9rem 0.8rem 0.8rem; }
       .pub-edit-grid { grid-template-columns: 1fr 1fr; }
       .pub-edit-grid > .form-group:first-child, .pub-edit-grid > .form-group:nth-child(2), .pub-edit-actions { grid-column: 1 / -1; }
+      .pub-edit-grid .pub-edit-wide, .pub-edit-grid .pub-edit-wide + .pub-edit-wide { grid-column: 1 / -1; }
+      .pub-edit-grid .pub-edit-actions { grid-row: auto; grid-column: 1 / -1; }
       .pub-edit-actions { flex-wrap: wrap; }
       .layout-grid { grid-template-columns: repeat(2, 1fr) !important; }
       .layout-opt { min-width: 0; }
@@ -1002,6 +1007,14 @@
         <div class="form-group full">
           <label>Link (optional)</label>
           <input type="text" id="pub-link" placeholder="https://…" />
+        </div>
+        <div class="form-group full">
+          <label>PDF link (optional) <span style="color:var(--ink3);font-size:0.48rem">(a preprint or the published PDF you may share)</span></label>
+          <input type="text" id="pub-pdf" placeholder="https://…pdf" />
+        </div>
+        <div class="form-group full">
+          <label>Abstract (optional) <span style="color:var(--ink3);font-size:0.48rem">(shown under the article on the Philosophy page)</span></label>
+          <textarea id="pub-abstract" rows="4" placeholder="A few lines on what the paper argues"></textarea>
         </div>
         <div class="form-group">
           <label>Forthcoming?</label>
@@ -2390,6 +2403,8 @@
             <div class="form-group"><label>Link</label><input type="text" data-field="link" value="${(p.link || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" /></div>
             <div class="form-group"><label>Forthcoming</label><select data-field="forthcoming"><option value="false" ${p.forthcoming ? '' : 'selected'}>No</option><option value="true" ${p.forthcoming ? 'selected' : ''}>Yes</option></select></div>
             <div class="form-group"><label>Order</label><input type="number" data-field="order" value="${p.order ?? (idx+1)}" /></div>
+            <div class="form-group pub-edit-wide"><label>PDF link</label><input type="text" data-field="pdfUrl" value="${(p.pdfUrl || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" /></div>
+            <div class="form-group pub-edit-wide"><label>Abstract</label><textarea rows="3" data-field="abstract">${(p.abstract || '').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></div>
             <div class="pub-edit-actions">
               <button class="pub-mini" onclick="movePub('${p._id}', -1)">↑</button>
               <button class="pub-mini" onclick="movePub('${p._id}', 1)">↓</button>
@@ -2472,8 +2487,11 @@
         link:        document.getElementById('pub-link').value.trim(),
         forthcoming: document.getElementById('pub-forthcoming').value === 'true',
         order:       nextOrder,
+        pdfUrl:      document.getElementById('pub-pdf').value.trim(),
+        abstract:    document.getElementById('pub-abstract').value.trim(),
       };
       try {
+        if (fields.pdfUrl || fields.abstract) await ensureContentTypeFields('publication', ['abstract', 'pdfUrl']);
         const c = CF.cfg();
         const r = await fetch(
           `https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries`,
@@ -2487,7 +2505,7 @@
         const entry = await r.json();
         if (!r.ok) throw new Error(entry.message);
         await CF.publishEntry(entry.sys.id, entry.sys.version);
-        ['pub-title','pub-venue','pub-year','pub-link'].forEach(id => document.getElementById(id).value = '');
+        ['pub-title','pub-venue','pub-year','pub-link','pub-pdf','pub-abstract'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('pub-forthcoming').value = 'false';
         document.getElementById('pub-type').value = 'article';
         await loadPubs();
@@ -2794,8 +2812,11 @@
           pubType: row.querySelector('[data-field="pubType"]').value,
           forthcoming: row.querySelector('[data-field="forthcoming"]').value === 'true',
           order: parseInt(row.querySelector('[data-field="order"]').value, 10) || 0,
+          pdfUrl: row.querySelector('[data-field="pdfUrl"]').value.trim(),
+          abstract: row.querySelector('[data-field="abstract"]').value.trim(),
         };
         if (!fields.title) throw new Error('Title is required');
+        if (fields.pdfUrl || fields.abstract) await ensureContentTypeFields('publication', ['abstract', 'pdfUrl']);
         await updatePublication(id, fields);
         await loadPubs();
         alert('Publication updated');

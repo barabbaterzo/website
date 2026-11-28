@@ -368,6 +368,8 @@ const CF = (() => {
           { id: 'pubType',     name: 'Type',        type: 'Symbol' },
           { id: 'forthcoming', name: 'Forthcoming', type: 'Boolean' },
           { id: 'order',       name: 'Order',       type: 'Integer' },
+          { id: 'abstract',    name: 'Abstract',    type: 'Text' },
+          { id: 'pdfUrl',      name: 'PDF link',    type: 'Symbol' },
         ],
         displayField: 'title'
       },
