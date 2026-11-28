@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <title>Admin — Photos</title>
   <script src="../js/contentful.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -283,6 +283,42 @@
     .accent-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--rule);background:var(--sw);cursor:pointer;padding:0}
   .accent-swatch.is-on{outline:2px solid #111}
   #sc-accent-preview .acc{color:var(--acc,#d8361e)}
+
+    /* ═══ Same look as the site: pale grey, black, Jost + Instrument Sans ═══ */
+    :root {
+      --ink: #111; --ink2: #444; --ink3: #6b6b6b; --paper: #ececec; --rule: #c9c9c9;
+      --card: #f6f6f6; --accent: #d8361e;
+      --f-text: 'Instrument Sans', Inter, Helvetica, sans-serif;
+      --f-display: 'Jost', Inter, Helvetica, sans-serif;
+    }
+    body { background: var(--paper); font-family: var(--f-text); font-size: 0.9rem; }
+    .admin-header, .admin-tabs { background: var(--paper); border-bottom-color: var(--rule); }
+    .admin-tabs { top: var(--hdr, 75px); }
+    .admin-header h1 { font-family: var(--f-display); font-weight: 300; font-size: 1.5rem; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; }
+    .admin-header .sub, .header-links a, .header-links button, .admin-tab, .section-title, label, .ty-label,
+    .btn, .pub-mini, .cf-status, .cf-status button { font-family: var(--f-text); }
+    .admin-header .sub, .header-links a, .header-links button, .admin-tab { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; }
+    .admin-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .section-title { font-family: var(--f-display); font-weight: 300; font-size: 1.6rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+    label, .ty-label { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink2); }
+    input[type=text], input[type=number], input[type=url], input[type=email], textarea, select {
+      font-family: var(--f-text); font-size: 0.9rem; background: var(--card); border-color: var(--rule); border-radius: 0; }
+    input:focus, textarea:focus, select:focus { border-color: var(--ink); background: #fff; }
+    .btn { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; border-radius: 0; padding: 0.65rem 1.1rem; }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.danger { color: #b0261a; border-color: #b0261a; }
+    .pub-mini { font-size: 0.6rem; font-weight: 600; border-radius: 0; background: var(--card); }
+    .cf-status { font-size: 0.72rem; border-radius: 0; }
+    .modal { background: var(--paper); border-radius: 0; }
+    .modal h2 { font-family: var(--f-display); font-weight: 300; text-transform: uppercase; letter-spacing: 0.02em; }
+    .modal .guide { background: var(--card); border-radius: 0; }
+    .meta-form, .upload-zone, .photo-card { border-radius: 0; }
+    .meta-form { background: var(--card); }
+    .upload-zone:hover, .upload-zone.drag { background: var(--card); }
+    .upload-zone p, .upload-zone strong { font-family: var(--f-text); }
+    .photo-card img { filter: none; }
+    /* white boxes written directly in the page become the light grey card colour */
+    [style*="background:white"], [style*="background: white"] { background: var(--card) !important; border-radius: 0 !important; }
 </style>
 </head>
 <body>
@@ -1905,6 +1941,7 @@
       if (picker) picker.value = c;
       const prev = document.getElementById('sc-accent-preview');
       if (prev) prev.style.setProperty('--acc', c);
+      document.documentElement.style.setProperty('--accent', c);
       document.querySelectorAll('.accent-swatch').forEach(b => b.classList.toggle('is-on', b.dataset.color === c));
       const msg = document.getElementById('sc-accent-msg'); if (msg) msg.style.display = 'none';
     }
@@ -2978,5 +3015,12 @@
     }
 
   </script>
+<script>
+  /* keep the tab bar right under the header, whatever its height */
+  (function () {
+    function fit() { var h = document.querySelector('.admin-header'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+    window.addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', fit); if (document.fonts) document.fonts.ready.then(fit);
+  })();
+</script>
 </body>
 </html>
