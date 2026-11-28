@@ -4,6 +4,7 @@
 
 :root {
   --bg: #ececec;
+  --accent: #d8361e; /* the third colour, chosen in the admin */
   --ink: #111111;
   --ink-2: #555555;
   --muted: #6b6b6b;
@@ -238,3 +239,10 @@ a:hover { color: #000; }
   .tp-grid-portrait { grid-template-columns: 230px minmax(0, 1fr); column-gap: 56px; }
   .tp-grid-portrait .tp-portrait { aspect-ratio: 3 / 4; max-width: 230px; }
 }
+
+/* ── Accent colour (set in the admin; default vermilion) ── */
+.tp-shot-cap { color: var(--accent); text-shadow: none; background: var(--bg); padding: 3px 9px; left: 0; bottom: 0; }
+.tp-nav a[aria-current] { color: var(--accent); text-decoration-color: var(--accent); }
+.tp-tag { border-color: var(--accent); color: var(--accent); }
+.tp-pubs-head a.tp-label { color: var(--accent); }
+.tp-cta, .tp-cta:hover { color: var(--accent); }

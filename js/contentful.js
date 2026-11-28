@@ -420,6 +420,7 @@ const CF = (() => {
           { id: 'label2Weight',          name: 'label2Weight',          type: 'Integer' },
           { id: 'label3Weight',          name: 'label3Weight',          type: 'Integer' },
           { id: 'philosophyPortraitUrl', name: 'philosophyPortraitUrl', type: 'Symbol' },
+          { id: 'accentColor',           name: 'accentColor',           type: 'Symbol' },
           { id: 'siteTitle',             name: 'siteTitle',             type: 'Symbol' },
           { id: 'logoSize',              name: 'logoSize',              type: 'Integer' },
           { id: 'academiaUrl',           name: 'academiaUrl',           type: 'Symbol' },

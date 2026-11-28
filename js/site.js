@@ -77,14 +77,23 @@ const TP = (() => {
     return String(text || '').split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => '<p>' + esc(t) + '</p>').join('');
   }
 
+  /* Accent colour chosen in the admin (remembered so the next page opens with it straight away) */
+  function accent(ss) {
+    const c = ss && String(ss.accentColor || '').trim();
+    if (!/^#[0-9a-fA-F]{6}$/.test(c || '')) return;
+    document.documentElement.style.setProperty('--accent', c);
+    try { localStorage.setItem('tp_accent', c); } catch (_) {}
+  }
+
   /* Site title in the header brand, current year in the footer */
   function common(ss) {
+    accent(ss);
     const title = (ss && ss.siteTitle) || '';
     if (title) document.querySelectorAll('[data-site-title]').forEach(el => { el.textContent = title; });
     document.querySelectorAll('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
   }
 
-  return { get, main, img, dims, setPhoto, esc, safeUrl, paragraphs, common };
+  return { get, main, img, dims, setPhoto, esc, safeUrl, paragraphs, common, accent };
 })();
 
 /* Images that are already in the HTML fade in when loaded */

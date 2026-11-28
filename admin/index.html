@@ -280,7 +280,10 @@
     .ty-row { display: flex; gap: 0.8rem; align-items: flex-end; }
     .ty-field { display: flex; flex-direction: column; gap: 2px; }
     .ty-field label { font-size: 0.48rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
-  </style>
+    .accent-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--rule);background:var(--sw);cursor:pointer;padding:0}
+  .accent-swatch.is-on{outline:2px solid #111}
+  #sc-accent-preview .acc{color:var(--acc,#d8361e)}
+</style>
 </head>
 <body>
 
@@ -317,6 +320,20 @@
       <div class="form-group" style="margin-bottom:0.9rem">
         <label>Site title <span style="color:var(--ink3);font-size:0.48rem">(your name, large on the homepage and at the top of every page)</span></label>
         <input type="text" id="sc-title" placeholder="e.g. Tomaso Pignocchi" />
+      </div>
+
+      <div class="form-group" style="margin-bottom:0.9rem">
+        <label>Accent colour <span style="color:var(--ink3);font-size:0.48rem">(the one colour beside grey and black: captions on the homepage photos, the current menu item, "Get in touch", "Forthcoming" tags, "Full list" link)</span></label>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem">
+          <button type="button" class="accent-swatch" data-color="#d8361e" title="Vermilion" style="--sw:#d8361e"></button>
+          <button type="button" class="accent-swatch" data-color="#2340c8" title="Blue" style="--sw:#2340c8"></button>
+          <button type="button" class="accent-swatch" data-color="#b8860b" title="Ochre" style="--sw:#b8860b"></button>
+          <button type="button" class="accent-swatch" data-color="#111111" title="Black (no accent)" style="--sw:#111111"></button>
+          <input type="color" id="sc-accent-picker" value="#d8361e" title="Choose any colour" style="width:38px;height:30px;padding:0;border:1px solid var(--rule);background:none;cursor:pointer" />
+          <input type="text" id="sc-accent" value="#d8361e" maxlength="7" spellcheck="false" style="width:6.5rem;font-family:monospace" aria-label="Accent colour code" />
+          <span id="sc-accent-preview" style="margin-left:0.6rem;font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;color:#111;background:#ececec;padding:0.35rem 0.6rem">Philosophy · <span class="acc">Get in touch</span></span>
+        </div>
+        <p id="sc-accent-msg" style="display:none;color:#b00020;font-size:0.5rem;margin-top:0.3rem">Use a colour code like #d8361e.</p>
       </div>
 
       <div hidden><!-- hidden: these settings have no effect with the new design -->
@@ -1878,10 +1895,39 @@
       });
     }
 
+    /* ── Accent colour ── */
+    const ACCENT_DEFAULT = '#d8361e';
+    const validHex = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '').trim());
+    function setAccent(v) {
+      const c = validHex(v) ? String(v).trim().toLowerCase() : ACCENT_DEFAULT;
+      const text = document.getElementById('sc-accent'), picker = document.getElementById('sc-accent-picker');
+      if (text) text.value = c;
+      if (picker) picker.value = c;
+      const prev = document.getElementById('sc-accent-preview');
+      if (prev) prev.style.setProperty('--acc', c);
+      document.querySelectorAll('.accent-swatch').forEach(b => b.classList.toggle('is-on', b.dataset.color === c));
+      const msg = document.getElementById('sc-accent-msg'); if (msg) msg.style.display = 'none';
+    }
+    function getAccent() {
+      const v = (document.getElementById('sc-accent')?.value || '').trim();
+      return validHex(v) ? v.toLowerCase() : ACCENT_DEFAULT;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.accent-swatch').forEach(b => b.addEventListener('click', () => setAccent(b.dataset.color)));
+      document.getElementById('sc-accent-picker')?.addEventListener('input', e => setAccent(e.target.value));
+      document.getElementById('sc-accent')?.addEventListener('input', e => {
+        const v = e.target.value.trim();
+        if (validHex(v)) setAccent(v);
+        else document.getElementById('sc-accent-msg').style.display = v.length >= 7 ? 'block' : 'none';
+      });
+      setAccent(ACCENT_DEFAULT);
+    });
+
     async function saveTitleAndLogoToSiteSettings(title, logoSize, secondaryTitleSize) {
-      await ensureContentTypeFields('siteSettings', ['siteTitle', 'logoSize', 'secondaryTitleSize']);
+      await ensureContentTypeFields('siteSettings', ['siteTitle', 'logoSize', 'secondaryTitleSize', 'accentColor']);
       const payload = {
         key: 'main',
+        accentColor: getAccent(),
         siteTitle: (title || 'Tomaso Pignocchi').trim(),
         logoSize: parseInt(logoSize || 100, 10) || 100,
         secondaryTitleSize: parseInt(secondaryTitleSize || 100, 10) || 100,
@@ -2155,6 +2201,7 @@
         const contentUi = { ...(sc || {}), ...(ss || {}) };
 
         document.getElementById('sc-title').value = contentUi.siteTitle || 'Tomaso Pignocchi';
+        setAccent(ss && ss.accentColor);
         if (sc.nameplateSubtitle) document.getElementById('sc-subtitle').value = sc.nameplateSubtitle;
         if (sc.bioText)           document.getElementById('sc-bio').value = sc.bioText;
         if (sc.photoIntro)        document.getElementById('sc-photo-intro').value = sc.photoIntro;
