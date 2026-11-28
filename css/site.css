@@ -195,42 +195,46 @@ a:hover { color: #000; }
   .tp-footer { margin-top: 64px; }
 }
 
-/* ── Computer screens: calmer proportions (phone sizes unchanged) ── */
+/* ── Computer screens: the proportions of the previous site (phone sizes unchanged) ── */
 @media (min-width: 821px) {
-  body { font-size: 16px; }
-  .tp-brand { font-size: 16px; }
-  .tp-label { font-size: 12px; }
-  .tp-header { padding-bottom: 24px; }
-  .tp-display { font-size: clamp(48px, calc(6vw - 6px), 96px); }
+  body { font-size: 15.5px; }
+  /* inner pages sit in a centred column, like the old site (the homepage stays full width) */
+  .tp-page { max-width: 1248px; margin: 0 auto; padding: 20px 48px; }
+  .tp-brand { font-size: 15px; }
+  .tp-label { font-size: 11px; }
+  .tp-header { padding-bottom: 36px; }
+  .tp-display { font-size: clamp(44px, 4.6vw, 68px); }
   .tp-home-title { font-size: clamp(56px, calc(7.4vw - 10px), 124px); }
   .tp-shot-cap { font-size: 15px; }
   .tp-cta { font-size: 13px; }
   .tp-home-foot img { height: 19px; }
-  .tp-col-text { gap: 36px; }
-  .tp-prose { font-size: 16.5px; line-height: 1.65; gap: 14px; }
-  .tp-pubs { margin-top: 80px; }
-  .tp-pubs-head { padding-bottom: 12px; }
-  .tp-pub { grid-template-columns: 72px minmax(0, 1.6fr) minmax(0, 1fr); gap: 6px 32px; padding: 15px 0; }
-  .tp-pub-year { font-size: 12px; }
-  .tp-pub-title { font-size: 17.5px; line-height: 1.4; }
-  .tp-pub-venue { font-size: 14.5px; }
-  .tp-subsection { margin-top: 48px; }
-  .tp-intro { padding-bottom: 40px; }
-  .tp-intro p { font-size: 16.5px; }
-  .tp-links a { padding: 14px 0; }
-  .tp-links .tp-link-label { font-size: 22px; }
-  .tp-links .tp-link-meta { font-size: 12px; }
-  .tp-lead { font-size: 17.5px; }
-  .tp-contact-left { min-height: 420px; }
-  .tp-contact-text { font-size: 17.5px; }
-  .tp-affiliation { font-size: 15px; }
-  .tp-form { gap: 22px; }
-  .tp-field label { font-size: 11px; }
-  .tp-field input, .tp-field textarea { font-size: 16px; padding: 8px 0; }
-  .tp-send { min-height: 44px; font-size: 12px; padding: 0 24px; }
+  .tp-col-text { gap: 28px; padding-right: 0; }
+  .tp-prose { font-size: 15.5px; line-height: 1.6; gap: 12px; max-width: 44em; }
+  .tp-pubs { margin-top: 72px; }
+  .tp-pubs-head { padding-bottom: 10px; }
+  .tp-pub { grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1fr); gap: 4px 32px; padding: 13px 0; }
+  .tp-pub-year { font-size: 11px; }
+  .tp-pub-title { font-size: 16px; line-height: 1.45; }
+  .tp-pub-venue { font-size: 12.5px; }
+  .tp-tag { font-size: 9.5px; padding: 1px 5px; }
+  .tp-subsection { margin-top: 44px; }
+  .tp-intro { padding-bottom: 36px; }
+  .tp-intro p { font-size: 15.5px; padding-right: 0; }
+  .tp-links a { padding: 13px 0; }
+  .tp-links .tp-link-label { font-size: 19px; }
+  .tp-links .tp-link-meta { font-size: 11px; }
+  .tp-lead { font-size: 16px; }
+  .tp-contact-left { min-height: 380px; }
+  .tp-contact-text { font-size: 16px; }
+  .tp-affiliation { font-size: 14px; }
+  .tp-contact-right { padding-right: 0; }
+  .tp-form { gap: 20px; }
+  .tp-field label { font-size: 10.5px; }
+  .tp-field input, .tp-field textarea { font-size: 15.5px; padding: 8px 0; }
+  .tp-send { min-height: 42px; font-size: 11.5px; padding: 0 22px; }
   .tp-form-msg { font-size: 15px; }
-  .tp-footer { margin-top: 80px; font-size: 12px; }
-  /* Philosophy: a smaller portrait, the text gets more room */
-  .tp-grid-portrait { grid-template-columns: minmax(0, .5fr) minmax(0, 1fr); }
-  .tp-grid-portrait .tp-portrait { max-width: 460px; }
+  .tp-footer { margin-top: 72px; font-size: 11px; }
+  /* Philosophy: portrait at the old size (230 px, 3:4), text beside it */
+  .tp-grid-portrait { grid-template-columns: 230px minmax(0, 1fr); column-gap: 56px; }
+  .tp-grid-portrait .tp-portrait { aspect-ratio: 3 / 4; max-width: 230px; }
 }
