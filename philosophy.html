@@ -87,12 +87,21 @@
 
   <script src="/js/site.js"></script>
   <script>
+    /* Journal name on its own (highlighted), volume and pages below it */
+    function venueHtml(v) {
+      const m = String(v || '').trim().match(/^(.*?)(?:,\s*((?:vol\.|pp\.|art\.|no\.|n\.)[\s\S]*))?$/i);
+      if (!m || !m[1]) return '';
+      return '<span class="tp-journal">' + TP.esc(m[1]) + '</span>' + (m[2] ? '<span class="tp-journal-details">' + TP.esc(m[2]) + '</span>' : '');
+    }
+    /* the same layout for the publications already written in the page */
+    document.querySelectorAll('#pubList .tp-pub-venue').forEach(el => { el.innerHTML = venueHtml(el.textContent); });
+
     function pubItem(p) {
       const link = TP.safeUrl(p.link);
       const title = link ? '<a href="' + TP.esc(link) + '">' + TP.esc(p.title) + '</a>' : TP.esc(p.title);
       return '<li class="tp-pub"><span class="tp-pub-year">' + TP.esc(p.year || '') + '</span>' +
         '<span class="tp-pub-title">' + title + (p.forthcoming ? '<span class="tp-tag">Forthcoming</span>' : '') + '</span>' +
-        '<span class="tp-pub-venue">' + TP.esc(p.venue || '') + '</span></li>';
+        '<span class="tp-pub-venue">' + venueHtml(p.venue) + '</span></li>';
     }
     function talkItem(t) {
       const tag = { invited: 'Invited', keynote: 'Keynote' }[t.talkType];
