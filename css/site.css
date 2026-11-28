@@ -204,7 +204,7 @@ a:hover { color: #000; }
   .tp-brand { font-size: 15px; }
   .tp-label { font-size: 11px; }
   .tp-header { padding-bottom: 36px; }
-  .tp-display { font-size: clamp(44px, 4.6vw, 68px); }
+  .tp-display { font-size: clamp(44px, 4.6vw, 64px); }
   /* homepage full width, with about 1.5 cm of margin left and right */
   .tp-home { padding: 24px 56px; }
   .tp-home .tp-right { padding-right: 0; }
