@@ -97,7 +97,7 @@ a:hover { color: #000; }
 .tp-cta:hover { color: var(--ink); }
 
 /* ── Philosophy ── */
-.tp-portrait { position: sticky; top: var(--gap); aspect-ratio: 4 / 5; }
+.tp-portrait { aspect-ratio: 4 / 5; }
 .tp-col-text { padding-right: 16px; display: flex; flex-direction: column; gap: 56px; }
 .tp-pubs { margin-top: 112px; }
 .tp-pubs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--ink); }
@@ -174,7 +174,6 @@ a:hover { color: #000; }
   .tp-grid { grid-template-columns: minmax(0, 1fr); }
   .tp-nav { justify-content: flex-start; }
   .tp-display { font-size: clamp(44px, 14vw, 64px); }
-  .tp-portrait { position: static; }
   .tp-col-text { padding-right: 0; gap: 40px; }
   /* homepage on a phone: name, then the three photos, then asterisk + link */
   .tp-home .tp-grid { display: flex; flex-direction: column; gap: 22px; }
