@@ -205,11 +205,10 @@ a:hover { color: #000; }
   .tp-label { font-size: 11px; }
   .tp-header { padding-bottom: 36px; }
   .tp-display { font-size: clamp(44px, 4.6vw, 68px); }
-  /* homepage in the same centred column as the other pages */
-  .tp-home { max-width: 1088px; margin: 0 auto; padding: 24px 48px; }
-  .tp-home .tp-shots, .tp-home .tp-right { min-height: calc(100vh - 48px); }
+  /* homepage full width, with about 1.5 cm of margin left and right */
+  .tp-home { padding: 24px 56px; }
   .tp-home .tp-right { padding-right: 0; }
-  .tp-home-title { font-size: clamp(52px, calc(7.4vw - 10px), 80px); }
+  .tp-home-title { font-size: clamp(56px, calc(7.4vw - 10px), 124px); }
   .tp-shot-cap { font-size: 15px; }
   .tp-cta { font-size: 13px; }
   .tp-home-foot img { height: 19px; }
