@@ -372,6 +372,14 @@
         <p id="sc-accent-msg" style="display:none;color:#b00020;font-size:0.5rem;margin-top:0.3rem">Use a colour code like #d8361e.</p>
       </div>
 
+      <div class="form-group" style="margin-bottom:0.9rem">
+        <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;text-transform:none;letter-spacing:0;font-size:0.85rem;font-weight:500;color:var(--ink)">
+          <input type="checkbox" id="sc-bw" checked style="width:18px;height:18px;accent-color:#111;cursor:pointer" />
+          Photos in black and white
+          <span style="color:var(--ink3);font-size:0.7rem;font-weight:400">(the three homepage photos, the Philosophy portrait and the Elsewhere photo; untick to show them in colour. The Photography gallery is always in colour)</span>
+        </label>
+      </div>
+
       <div hidden><!-- hidden: these settings have no effect with the new design -->
       <div class="form-group" style="margin-bottom:0.9rem">
         <label>Nameplate subtitle <span style="color:var(--ink3);font-size:0.48rem">(under your name in the hero)</span></label>
@@ -385,7 +393,7 @@
       </div>
 
       <div class="form-group" style="margin-bottom:1rem">
-        <label>Philosophy portrait <span style="color:var(--ink3);font-size:0.48rem">(left of the bio on the Philosophy page, shown in black and white)</span></label>
+        <label>Philosophy portrait <span style="color:var(--ink3);font-size:0.48rem">(left of the bio on the Philosophy page)</span></label>
         <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-top:0.45rem">
           <div style="width:150px;flex-shrink:0">
             <img id="sc-philo-preview" src="" alt="" style="width:100%;aspect-ratio:3 / 4;object-fit:cover;border:1px solid var(--rule);border-radius:3px;display:none;background:#ece8e1" />
@@ -1170,7 +1178,7 @@
   
     <!-- Layout S settings -->
     <div id="layout-s-settings" style="display:block;margin-top:2rem">
-      <p class="section-title" style="margin-bottom:1rem">Homepage photos &mdash; the three panels on the left (shown in black and white)</p>
+      <p class="section-title" style="margin-bottom:1rem">Homepage photos &mdash; the three panels on the left</p>
 
       <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-bottom:1rem">
         <p style="font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem">Pannello 1 &mdash; Philosophy</p>
@@ -1961,10 +1969,10 @@
     });
 
     async function saveTitleAndLogoToSiteSettings(title, logoSize, secondaryTitleSize) {
-      await ensureContentTypeFields('siteSettings', ['siteTitle', 'logoSize', 'secondaryTitleSize', 'accentColor']);
+      await ensureContentTypeFields('siteSettings', ['siteTitle', 'logoSize', 'secondaryTitleSize', 'theme']);
       const payload = {
         key: 'main',
-        accentColor: getAccent(),
+        theme: { accentColor: getAccent(), photosBw: document.getElementById('sc-bw')?.checked !== false },
         siteTitle: (title || 'Tomaso Pignocchi').trim(),
         logoSize: parseInt(logoSize || 100, 10) || 100,
         secondaryTitleSize: parseInt(secondaryTitleSize || 100, 10) || 100,
@@ -2238,7 +2246,8 @@
         const contentUi = { ...(sc || {}), ...(ss || {}) };
 
         document.getElementById('sc-title').value = contentUi.siteTitle || 'Tomaso Pignocchi';
-        setAccent(ss && ss.accentColor);
+        setAccent(ss && ss.theme && ss.theme.accentColor);
+        document.getElementById('sc-bw').checked = !(ss && ss.theme && ss.theme.photosBw === false);
         if (sc.nameplateSubtitle) document.getElementById('sc-subtitle').value = sc.nameplateSubtitle;
         if (sc.bioText)           document.getElementById('sc-bio').value = sc.bioText;
         if (sc.photoIntro)        document.getElementById('sc-photo-intro').value = sc.photoIntro;

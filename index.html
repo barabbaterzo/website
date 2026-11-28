@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://images.ctfassets.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
-  <script>try{var a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))document.documentElement.style.setProperty('--accent',a)}catch(e){}</script>
+  <script>try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
 </head>
 <body>
   <main class="tp-home">
