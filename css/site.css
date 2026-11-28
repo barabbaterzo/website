@@ -255,6 +255,13 @@ a:hover { color: #000; }
 .tp-title-link, .tp-title-link:hover { color: inherit; text-decoration: none; }
 .tp-display [data-site-title] { text-transform: uppercase; }
 
+/* Homepage: photos turn to colour (with a slight zoom) under the mouse, as on the old site */
+.tp-shot .tp-photo img { transition: opacity .4s ease, filter .5s ease, transform .5s ease; }
+@media (hover: hover) {
+  .tp-shot:hover .tp-photo img { filter: none; transform: scale(1.03); }
+}
+.tp-shot:focus-visible .tp-photo img { filter: none; transform: scale(1.03); }
+
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }
 .tp-nav a[aria-current] { color: var(--accent); text-decoration-color: var(--accent); }
