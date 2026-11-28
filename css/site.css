@@ -264,6 +264,9 @@ a:hover { color: #000; }
 
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }
+/* homepage captions: small black label, as on the old site */
+.tp-shot-cap { left: 16px; bottom: 16px; background: #000; padding: 6px 11px 7px; line-height: 1; font-size: 19px; text-shadow: none; }
+@media (min-width: 821px) { .tp-shot-cap { font-size: 21px; padding: 7px 12px 8px; } }
 .tp-nav a[aria-current] { color: var(--accent); text-decoration-color: var(--accent); }
 .tp-tag { border-color: var(--accent); color: var(--accent); }
 .tp-pubs-head a.tp-label { color: var(--accent); }
