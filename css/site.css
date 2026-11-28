@@ -248,6 +248,8 @@ a:hover { color: #000; }
 
 /* Philosophy: the title sits on its own line, above the portrait and the bio */
 .tp-page-title { margin: 0 0 28px; }
+.tp-title-link, .tp-title-link:hover { color: inherit; text-decoration: none; }
+.tp-display [data-site-title] { text-transform: uppercase; }
 
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }
