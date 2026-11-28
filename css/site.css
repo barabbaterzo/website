@@ -239,6 +239,9 @@ a:hover { color: #000; }
   .tp-grid-portrait .tp-portrait { aspect-ratio: 3 / 4; max-width: 230px; }
 }
 
+/* Philosophy: the title sits on its own line, above the portrait and the bio */
+.tp-page-title { margin: 0 0 28px; }
+
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }
 .tp-nav a[aria-current] { color: var(--accent); text-decoration-color: var(--accent); }
