@@ -324,7 +324,7 @@ a:hover { color: #000; }
 
 /* ── Homepage as a triptych: name on one line, three tall photos side by side ── */
 .tp-home-tri { display: flex; flex-direction: column; gap: 28px; min-height: 100vh; box-sizing: border-box; }
-.tp-home-tri .tp-home-title { order: 0; margin: 0; font-size: clamp(56px, 8.6vw, 150px); line-height: 0.9; white-space: nowrap; }
+.tp-home-tri .tp-home-title { order: 0; margin: 0; font-size: clamp(56px, 9.6vw, 200px); line-height: 0.9; white-space: nowrap; } /* fitted to the photos' width by the page script */
 .tp-home-tri .tp-home-title br { display: none; }
 .tp-home-tri .tp-shots { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; gap: 18px; min-height: 52vh; }
 .tp-home-tri .tp-shot { min-height: 0; aspect-ratio: auto; }

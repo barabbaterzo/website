@@ -52,6 +52,21 @@
 
   <script src="/js/site.js"></script>
   <script>
+    /* Desktop: the name fills exactly the width of the three photos below it */
+    function fitTitle() {
+      const t = document.getElementById('homeTitle');
+      if (!t) return;
+      t.style.fontSize = '';
+      if (window.innerWidth <= 820) return;
+      const r = document.createRange(); r.selectNodeContents(t);
+      const textW = r.getBoundingClientRect().width, boxW = t.clientWidth;
+      if (!textW || !boxW) return;
+      const size = parseFloat(getComputedStyle(t).fontSize) * boxW / textW;
+      t.style.fontSize = (size * 0.999).toFixed(2) + 'px';
+    }
+    window.addEventListener('resize', fitTitle);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+    document.addEventListener('DOMContentLoaded', fitTitle);
     /* old links to the contact section now go to the contact page */
     if (location.hash === '#contact') location.replace('contact.html');
     (async () => {
@@ -67,6 +82,7 @@
           h.textContent = '';
           h.append(words[0] + ' '); /* the space keeps the words apart when the line break is hidden */
           if (words.length > 1) { h.append(document.createElement('br')); h.append(words.slice(1).join(' ')); }
+          fitTitle();
         }
         /* the three photos (black and white via CSS) with their crop point and caption */
         [1, 2, 3].forEach(n => {
