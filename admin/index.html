@@ -980,6 +980,17 @@
   <!-- ═══ PUBLICATIONS PANEL ═══ -->
   <div class="admin-panel" id="panel-publications">
 
+    <p class="section-title">Abstracts</p>
+    <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.1rem 1.4rem;margin-bottom:1.8rem">
+      <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;text-transform:none;letter-spacing:0;font-size:0.85rem;font-weight:500;color:var(--ink)">
+        <input type="checkbox" id="pub-show-abstracts" checked style="width:18px;height:18px;accent-color:#111;cursor:pointer" />
+        <span style="white-space:nowrap">Show abstracts on the Philosophy page</span>
+        <span id="pub-show-abstracts-msg" style="color:var(--ink3);font-size:0.7rem;font-weight:400"></span>
+      </label>
+      <p style="margin:0.7rem 0 0;color:var(--ink2);font-size:0.78rem;line-height:1.55">Untick to hide all abstracts at once (they stay saved and come back when you tick it again). The change is saved straight away.<br />
+      <strong>To add or edit an abstract:</strong> find the article below in <em>Edit existing publications</em>, write in its <em>Abstract</em> box and press <em>Save</em> on that row. New lines become separate paragraphs. To remove one abstract, empty its box and press Save.</p>
+    </div>
+
     <p class="section-title">Add publication</p>
     <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-bottom:1.8rem">
       <div class="form-grid">
@@ -1954,6 +1965,27 @@
       });
     }
 
+    /* ── Site theme (accent colour, black and white, abstracts) kept together in siteSettings.theme ── */
+    let currentTheme = {};
+    async function saveAbstractsToggle(show) {
+      const msg = document.getElementById('pub-show-abstracts-msg');
+      const box = document.getElementById('pub-show-abstracts');
+      box.disabled = true; if (msg) msg.textContent = 'Saving…';
+      try {
+        await ensureContentTypeFields('siteSettings', ['theme']);
+        const theme = { ...currentTheme, showAbstracts: !!show };
+        await upsertMainEntry('siteSettings', { key: 'main', theme });
+        currentTheme = theme;
+        if (msg) msg.textContent = show ? 'Saved: abstracts are shown.' : 'Saved: abstracts are hidden.';
+      } catch (e) {
+        box.checked = !show;
+        if (msg) msg.textContent = 'Could not save: ' + (e.message || e);
+      } finally { box.disabled = false; }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pub-show-abstracts')?.addEventListener('change', e => saveAbstractsToggle(e.target.checked));
+    });
+
     /* ── Accent colour ── */
     const ACCENT_DEFAULT = '#d8361e';
     const validHex = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '').trim());
@@ -1987,7 +2019,7 @@
       await ensureContentTypeFields('siteSettings', ['siteTitle', 'logoSize', 'secondaryTitleSize', 'theme']);
       const payload = {
         key: 'main',
-        theme: { accentColor: getAccent(), photosBw: document.getElementById('sc-bw')?.checked !== false },
+        theme: (currentTheme = { ...currentTheme, accentColor: getAccent(), photosBw: document.getElementById('sc-bw')?.checked !== false }),
         siteTitle: (title || 'Tomaso Pignocchi').trim(),
         logoSize: parseInt(logoSize || 100, 10) || 100,
         secondaryTitleSize: parseInt(secondaryTitleSize || 100, 10) || 100,
@@ -2261,6 +2293,8 @@
         const contentUi = { ...(sc || {}), ...(ss || {}) };
 
         document.getElementById('sc-title').value = contentUi.siteTitle || 'Tomaso Pignocchi';
+        currentTheme = (ss && ss.theme && typeof ss.theme === 'object') ? { ...ss.theme } : {};
+        document.getElementById('pub-show-abstracts').checked = currentTheme.showAbstracts !== false;
         setAccent(ss && ss.theme && ss.theme.accentColor);
         document.getElementById('sc-bw').checked = !(ss && ss.theme && ss.theme.photosBw === false);
         if (sc.nameplateSubtitle) document.getElementById('sc-subtitle').value = sc.nameplateSubtitle;
@@ -2408,7 +2442,7 @@
             <div class="form-group"><label>Forthcoming</label><select data-field="forthcoming"><option value="false" ${p.forthcoming ? '' : 'selected'}>No</option><option value="true" ${p.forthcoming ? 'selected' : ''}>Yes</option></select></div>
             <div class="form-group"><label>Order</label><input type="number" data-field="order" value="${p.order ?? (idx+1)}" /></div>
             <div class="form-group pub-edit-wide"><label>PDF link</label><input type="text" data-field="pdfUrl" value="${(p.pdfUrl || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" /></div>
-            <div class="form-group pub-edit-wide"><label>Abstract</label><textarea rows="3" data-field="abstract">${(p.abstract || '').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></div>
+            <div class="form-group pub-edit-wide"><label>Abstract</label><textarea rows="5" data-field="abstract">${(p.abstract || '').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></div>
             <div class="pub-edit-actions">
               <button class="pub-mini" onclick="movePub('${p._id}', -1)">↑</button>
               <button class="pub-mini" onclick="movePub('${p._id}', 1)">↓</button>

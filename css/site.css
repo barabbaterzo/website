@@ -317,3 +317,6 @@ a:hover { color: #000; }
 .tp-pub-book .tp-pub-title { font-style: italic; }
 .tp-pub-book .tp-pub-ed, .tp-pub-book .tp-tag { font-style: normal; }
 .tp-pub-book .tp-journal { font-style: normal; }
+
+/* admin switch: abstracts hidden */
+.tp-no-abstracts .tp-pub-abstract { display: none; }

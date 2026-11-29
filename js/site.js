@@ -86,6 +86,7 @@ const TP = (() => {
       document.documentElement.style.setProperty('--accent', c);
       try { localStorage.setItem('tp_accent', c); } catch (_) {}
     }
+    document.documentElement.classList.toggle('tp-no-abstracts', t.showAbstracts === false);
     const colour = t.photosBw === false;
     document.documentElement.classList.toggle('tp-colour', colour);
     try { localStorage.setItem('tp_colour', colour ? '1' : '0'); } catch (_) {}
