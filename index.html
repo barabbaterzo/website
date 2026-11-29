@@ -26,30 +26,27 @@
   <script>try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
 </head>
 <body>
-  <main class="tp-home">
-    <div class="tp-grid">
-      <nav class="tp-shots" aria-label="Sections">
-        <a class="tp-shot" href="philosophy.html">
-          <span class="tp-photo tp-bw"><img id="shot1" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:53% 56%" /></span>
-          <span class="tp-shot-cap" id="cap1">Philosophy</span>
-        </a>
-        <a class="tp-shot" href="photography.html">
-          <span class="tp-photo tp-bw"><img id="shot2" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/7UtnYvsieJoqoPLxRVAiV/09d1995ed82e2434e66355a259245a02/DSC04233.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:46% 47%" /></span>
-          <span class="tp-shot-cap" id="cap2">Photography</span>
-        </a>
-        <a class="tp-shot" href="elsewhere.html">
-          <span class="tp-photo tp-bw"><img id="shot3" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/01xeZhI4ilsEIxEAsNvsev/015a14c11c296b03b713f8cd3fce958d/DSC05976.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:42% 63%" /></span>
-          <span class="tp-shot-cap" id="cap3">Elsewhere</span>
-        </a>
-      </nav>
+  <main class="tp-home tp-home-tri">
+    <h1 class="tp-display tp-home-title" id="homeTitle">Tomaso <br />Pignocchi</h1>
 
-      <section class="tp-right">
-        <h1 class="tp-display tp-home-title" id="homeTitle">Tomaso<br />Pignocchi</h1>
-        <div class="tp-home-foot">
-          <span class="tp-asterisk" aria-hidden="true"></span>
-          <a class="tp-cta" href="contact.html">Get in touch</a>
-        </div>
-      </section>
+    <nav class="tp-shots" aria-label="Sections">
+      <a class="tp-shot" href="philosophy.html">
+        <span class="tp-photo tp-bw"><img id="shot1" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:53% 56%" /></span>
+        <span class="tp-shot-cap" id="cap1">Philosophy</span>
+      </a>
+      <a class="tp-shot" href="photography.html">
+        <span class="tp-photo tp-bw"><img id="shot2" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/7UtnYvsieJoqoPLxRVAiV/09d1995ed82e2434e66355a259245a02/DSC04233.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:46% 47%" /></span>
+        <span class="tp-shot-cap" id="cap2">Photography</span>
+      </a>
+      <a class="tp-shot" href="elsewhere.html">
+        <span class="tp-photo tp-bw"><img id="shot3" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/01xeZhI4ilsEIxEAsNvsev/015a14c11c296b03b713f8cd3fce958d/DSC05976.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:42% 63%" /></span>
+        <span class="tp-shot-cap" id="cap3">Elsewhere</span>
+      </a>
+    </nav>
+
+    <div class="tp-home-foot">
+      <span class="tp-asterisk" aria-hidden="true"></span>
+      <a class="tp-cta" href="contact.html">Get in touch</a>
     </div>
   </main>
 
@@ -68,13 +65,13 @@
           const words = title.split(/\s+/);
           const h = document.getElementById('homeTitle');
           h.textContent = '';
-          h.append(words[0]);
+          h.append(words[0] + ' '); /* the space keeps the words apart when the line break is hidden */
           if (words.length > 1) { h.append(document.createElement('br')); h.append(words.slice(1).join(' ')); }
         }
         /* the three photos (black and white via CSS) with their crop point and caption */
         [1, 2, 3].forEach(n => {
           const url = ss['banner' + n + 'Url'];
-          if (url) TP.setPhoto(document.getElementById('shot' + n), url, ss['banner' + n + 'PosX'], ss['banner' + n + 'PosY'], [800, 1400, 2200], '(max-width: 820px) 100vw, 46vw');
+          if (url) TP.setPhoto(document.getElementById('shot' + n), url, ss['banner' + n + 'PosX'], ss['banner' + n + 'PosY'], [800, 1400, 2200], '(max-width: 820px) 100vw, 33vw');
           const cap = String(ss['label' + n + 'Text'] || '').trim();
           if (cap) document.getElementById('cap' + n).textContent = cap;
         });
