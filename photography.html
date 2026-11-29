@@ -70,7 +70,6 @@
     let allPhotos = [];
     let shown = [];
     let lbIndex = 0;
-    let renderedCols = 0;
     let lastFocus = null;
     const $ = id => document.getElementById(id);
 
@@ -97,82 +96,85 @@
       bar.hidden = false;
     }
 
-    function columnCount() {
-      const vw = window.innerWidth;
-      return vw <= 560 ? 1 : vw <= 900 ? 2 : 3;
-    }
-
+    /* Justified rows: every photo in a row has the same height, so each one is
+       as wide as its proportions ask (a landscape next to a portrait is about
+       twice as wide). Row breaks are chosen so that row heights stay close to a
+       target (a fraction of the gallery width); recomputed when the width changes. */
+    let figs = [];
     function show(photos) {
       shown = photos;
       const gallery = $('gallery');
       gallery.innerHTML = '';
+      figs = [];
       if (!photos.length) { $('emptyState').hidden = false; return; }
       $('emptyState').hidden = true;
 
-      const n = columnCount();
-      renderedCols = n;
-      const cols = [];
-      for (let c = 0; c < n; c++) {
-        const col = document.createElement('div');
-        col.className = 'tp-gallery-col';
-        gallery.appendChild(col);
-        cols.push(col);
-      }
-
-      /* 1) Greedy: each photo goes into the currently shortest column.
-            Heights in column widths (h/w) plus a little for caption and gap. */
-      const GAP = 0.09;
-      const ratio = photos.map(p => { const d = TP.dims(p.image); return (d ? d.h / d.w : 2 / 3) + GAP; });
-      const colOf = [];
-      const sum = new Array(n).fill(0);
-      ratio.forEach((r, i) => {
-        let t = 0;
-        for (let c = 1; c < n; c++) if (sum[c] < sum[t] - 1e-6) t = c;
-        colOf[i] = t; sum[t] += r;
-      });
-      /* 2) Balance: move or swap photos while that makes the tallest column shorter */
-      for (let pass = 0; pass < 60 && n > 1; pass++) {
-        const tallest = sum.indexOf(Math.max(...sum));
-        const curMax = sum[tallest];
-        let best = null;
-        for (let i = 0; i < ratio.length; i++) {
-          if (colOf[i] !== tallest) continue;
-          for (let c = 0; c < n; c++) {
-            if (c === tallest) continue;
-            const s = sum.slice(); s[tallest] -= ratio[i]; s[c] += ratio[i];
-            const m = Math.max(...s);
-            if (m < curMax - 1e-6 && (!best || m < best.m)) best = { m, moves: [[i, c]] };
-            for (let j = 0; j < ratio.length; j++) {
-              if (colOf[j] !== c) continue;
-              const s2 = sum.slice(); s2[tallest] += ratio[j] - ratio[i]; s2[c] += ratio[i] - ratio[j];
-              const m2 = Math.max(...s2);
-              if (m2 < curMax - 1e-6 && (!best || m2 < best.m)) best = { m: m2, moves: [[i, c], [j, tallest]] };
-            }
-          }
-        }
-        if (!best) break;
-        best.moves.forEach(([i, c]) => { sum[colOf[i]] -= ratio[i]; colOf[i] = c; sum[c] += ratio[i]; });
-      }
-
-      /* 3) Build: photos keep their newest-first order inside each column */
       photos.forEach((p, i) => {
         const d = TP.dims(p.image);
+        const r = d ? d.w / d.h : 3 / 2;
         const fig = document.createElement('figure');
         fig.className = 'tp-gitem';
-        const srcset = [600, 1000, 1600].map(w => TP.img(p.image, w) + ' ' + w + 'w').join(', ');
+        fig.style.setProperty('--r', r.toFixed(4));
+        fig._r = r;
+        const srcset = [600, 1000, 1600, 2400].map(w => TP.img(p.image, w) + ' ' + w + 'w').join(', ');
         const cap = caption(p);
         fig.innerHTML =
           '<button type="button" aria-label="Open ' + TP.esc(p.title || 'photo') + '">' +
-          '<img src="' + TP.esc(TP.img(p.image, 1000)) + '" srcset="' + TP.esc(srcset) + '" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw"' +
+          '<img src="' + TP.esc(TP.img(p.image, 1000)) + '" srcset="' + TP.esc(srcset) + '" sizes="(max-width: 560px) 100vw, ' + Math.min(100, Math.round(r * 30)) + 'vw"' +
           ' width="' + (d ? d.w : 3) + '" height="' + (d ? d.h : 2) + '" alt="' + TP.esc(p.title || '') + '" loading="lazy" decoding="async" /></button>' +
           (cap ? '<figcaption>' + TP.esc(cap) + '</figcaption>' : '');
         fig.querySelector('button').addEventListener('click', () => openLightbox(i));
-        cols[colOf[i]].appendChild(fig);
+        figs.push(fig);
       });
+      layout();
     }
 
+    let laidWidth = 0;
+    function layout() {
+      const gallery = $('gallery');
+      const W = gallery.clientWidth;
+      if (!figs.length || !W) return;
+      laidWidth = W;
+      gallery.innerHTML = '';
+      if (window.innerWidth <= 560) {           /* phone: one photo per row, full width */
+        figs.forEach(f => { f.style.width = ''; gallery.appendChild(f); });
+        return;
+      }
+      const GAP = 18, T = W * 0.42, MAXN = 6, n = figs.length;
+      const rs = figs.map(f => f._r);
+      /* best[i] = lowest cost for photos i..n-1; cost = sum of (rowHeight - T)^2 */
+      const best = new Array(n + 1).fill(Infinity), next = new Array(n + 1).fill(n);
+      best[n] = 0;
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = 0;
+        for (let j = i; j < Math.min(n, i + MAXN); j++) {
+          sum += rs[j];
+          const h = (W - GAP * (j - i)) / sum;
+          const last = j === n - 1;
+          const dev = last && h > T ? 0 : h - T;   /* the last row may stay short */
+          const c = dev * dev + best[j + 1];
+          if (c < best[i]) { best[i] = c; next[i] = j + 1; }
+        }
+      }
+      for (let i = 0; i < n; i = next[i]) {
+        const row = document.createElement('div');
+        row.className = 'tp-jrow';
+        let sum = 0;
+        for (let j = i; j < next[i]; j++) sum += rs[j];
+        const k = next[i] - i;
+        let h = (W - GAP * (k - 1)) / sum;
+        if (next[i] === n && h > T) h = T;
+        for (let j = i; j < next[i]; j++) {
+          figs[j].style.width = Math.floor(rs[j] * h * 100) / 100 + 'px';
+          row.appendChild(figs[j]);
+        }
+        gallery.appendChild(row);
+      }
+    }
+    let raf = 0;
     window.addEventListener('resize', () => {
-      if (shown.length && columnCount() !== renderedCols) show(shown);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { if ($('gallery').clientWidth !== laidWidth) layout(); });
     });
 
     /* ── Lightbox ── */

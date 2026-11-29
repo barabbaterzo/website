@@ -127,11 +127,12 @@ a:hover { color: #000; }
 .tp-filter { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -24px 0 32px; }
 .tp-filter button { background: none; border: 0; padding: 10px 0; cursor: pointer; color: var(--muted); font: inherit; }
 .tp-filter button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.tp-gallery { display: flex; align-items: flex-start; gap: 18px; }
-.tp-gallery-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
-.tp-gitem { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+/* Justified rows (widths computed in photography.html): same height in a row */
+.tp-gallery { display: flex; flex-direction: column; gap: 24px; }
+.tp-jrow { display: flex; gap: 18px; align-items: flex-start; }
+.tp-gitem { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: none; }
 .tp-gitem button { display: block; padding: 0; border: 0; background: #d4d4d4; cursor: zoom-in; width: 100%; }
-.tp-gitem img { width: 100%; height: auto; transition: opacity .4s ease; }
+.tp-gitem img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; transition: opacity .4s ease; }
 .tp-gitem figcaption { font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
 .tp-empty { color: var(--muted); padding: 48px 0; }
 
