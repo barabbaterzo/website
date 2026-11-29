@@ -284,6 +284,13 @@ a:hover { color: #000; }
   .tp-shot:hover .tp-photo img { filter: none; }
 }
 .tp-shot:focus-visible .tp-photo img { filter: none; }
+/* panels set to "inverted" in the admin (for photos that are black and white already) */
+@media (hover: hover) {
+  .tp-shot.tp-hover-invert:hover .tp-photo img { filter: grayscale(1) invert(1); }
+  .tp-colour .tp-shot.tp-hover-invert:hover .tp-photo img { filter: invert(1); }
+}
+.tp-shot.tp-hover-invert:focus-visible .tp-photo img { filter: grayscale(1) invert(1); }
+.tp-colour .tp-shot.tp-hover-invert:focus-visible .tp-photo img { filter: invert(1); }
 
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }

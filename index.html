@@ -23,7 +23,7 @@
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://images.ctfassets.net" crossorigin />
   <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/site.css?v=20261129b" />
+  <link rel="stylesheet" href="/css/site.css?v=20261130a" />
   <script>document.documentElement.classList.add('tp-js');try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
 </head>
 <body>
@@ -46,7 +46,7 @@
     </nav>
   </main>
 
-  <script src="/js/site.js?v=20261129b"></script>
+  <script src="/js/site.js?v=20261130a"></script>
   <script>
     /* Desktop: the name fills exactly the width of the three photos below it */
     const FIT_TITLE = true; /* desktop: the name spans exactly the width of the three photos */
@@ -91,6 +91,8 @@
         [1, 2, 3].forEach(n => {
           const url = ss['banner' + n + 'Url'];
           if (url) TP.setPhoto(document.getElementById('shot' + n), url, ss['banner' + n + 'PosX'], ss['banner' + n + 'PosY'], [800, 1400, 2200], '(max-width: 820px) 100vw, 33vw');
+          const hov = ss.theme && ss.theme.bannerHover && ss.theme.bannerHover[n];
+          document.getElementById('shot' + n).closest('.tp-shot').classList.toggle('tp-hover-invert', hov === 'invert');
           const cap = String(ss['label' + n + 'Text'] || '').trim();
           if (cap) document.getElementById('cap' + n).textContent = cap;
         });

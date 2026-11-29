@@ -8,7 +8,7 @@
   <link rel="shortcut icon" href="/favicon-48.png" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <title>Admin — Photos</title>
-  <script src="../js/contentful.js?v=20261129b"></script>
+  <script src="../js/contentful.js?v=20261130a"></script>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1249,6 +1249,11 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop X <span id="v-s1-x">50</span>%</label><input type="range" min="0" max="100" value="50" id="s1-pos-x" oninput="updateLayoutSPreview('s1')" style="width:100%" /></div>
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s1-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s1-pos-y" oninput="updateLayoutSPreview('s1')" style="width:100%" /></div>
         </div>
+        <div class="form-group" style="margin-bottom:0.8rem"><label>Mouse-over effect</label>
+          <select id="s1-hover" style="width:100%">
+            <option value="colour">Black and white → colour (for colour photos)</option>
+            <option value="invert">Black and white → inverted (for black-and-white photos)</option>
+          </select></div>
 
       <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
@@ -1286,6 +1291,11 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop X <span id="v-s2-x">50</span>%</label><input type="range" min="0" max="100" value="50" id="s2-pos-x" oninput="updateLayoutSPreview('s2')" style="width:100%" /></div>
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s2-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s2-pos-y" oninput="updateLayoutSPreview('s2')" style="width:100%" /></div>
         </div>
+        <div class="form-group" style="margin-bottom:0.8rem"><label>Mouse-over effect</label>
+          <select id="s2-hover" style="width:100%">
+            <option value="colour">Black and white → colour (for colour photos)</option>
+            <option value="invert">Black and white → inverted (for black-and-white photos)</option>
+          </select></div>
 
       <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
@@ -1323,6 +1333,11 @@
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop X <span id="v-s3-x">50</span>%</label><input type="range" min="0" max="100" value="50" id="s3-pos-x" oninput="updateLayoutSPreview('s3')" style="width:100%" /></div>
           <div><label style="display:flex;justify-content:space-between;margin-bottom:3px">Crop Y <span id="v-s3-y">38</span>%</label><input type="range" min="0" max="100" value="38" id="s3-pos-y" oninput="updateLayoutSPreview('s3')" style="width:100%" /></div>
         </div>
+        <div class="form-group" style="margin-bottom:0.8rem"><label>Mouse-over effect</label>
+          <select id="s3-hover" style="width:100%">
+            <option value="colour">Black and white → colour (for colour photos)</option>
+            <option value="invert">Black and white → inverted (for black-and-white photos)</option>
+          </select></div>
 
       <div hidden><!-- hidden: these settings have no effect with the new design -->
         <div style="display:grid;grid-template-columns:1.1fr 0.9fr 1fr 1fr;gap:0.8rem;margin-bottom:0.5rem">
@@ -3055,6 +3070,14 @@
           label3Size:  parseInt(document.getElementById('s3-size')?.value)||100,
           label3Weight: label3WeightValue,
         };
+        /* mouse-over effect of each panel, kept in the theme object together with
+           the other appearance choices (read fresh, so nothing else is lost) */
+        const freshSS = await getMainEntry('siteSettings');
+        const baseTheme = (freshSS && freshSS.theme && typeof freshSS.theme === 'object') ? freshSS.theme : currentTheme;
+        fields.theme = currentTheme = { ...baseTheme, bannerHover: {
+          1: document.getElementById('s1-hover')?.value || 'colour',
+          2: document.getElementById('s2-hover')?.value || 'colour',
+          3: document.getElementById('s3-hover')?.value || 'colour' } };
         await upsertMainEntry('siteSettings', { key: 'main', ...fields });
 
         /* Make Layout S go live immediately on the homepage */
@@ -3180,6 +3203,8 @@
         bindLayoutSCropDrag('s3');
         if (!ss||!ss.length) return;
         const s = ss.find(item => item && item.key === 'main') || ss[0];
+        const hov = (s.theme && s.theme.bannerHover) || {};
+        [1, 2, 3].forEach(n => { const el = document.getElementById('s' + n + '-hover'); if (el) el.value = hov[n] === 'invert' ? 'invert' : 'colour'; });
         const set=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.value=v;};
         const setN=(id,vid,v)=>{set(id,v);const l=document.getElementById(vid);if(l&&v!=null)l.textContent=v;};
         const banner1Url = s.banner1Url || s.banner1url;
