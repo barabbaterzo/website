@@ -90,6 +90,12 @@ const TP = (() => {
     const colour = t.photosBw === false;
     document.documentElement.classList.toggle('tp-colour', colour);
     try { localStorage.setItem('tp_colour', colour ? '1' : '0'); } catch (_) {}
+    /* mouse-over effect of the Philosophy portrait and the Elsewhere photo */
+    const fx = t.photoHover || {};
+    document.querySelectorAll('[data-fx]').forEach(el => {
+      const mode = fx[el.dataset.fx];
+      ['colour', 'invert', 'warm', 'shadows', 'lights'].forEach(m => el.classList.toggle('tp-hover-' + m, mode === m));
+    });
   }
 
   /* Site title in the header brand, current year in the footer */

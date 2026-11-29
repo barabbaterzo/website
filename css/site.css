@@ -426,3 +426,20 @@ a:hover { color: #000; }
   .tp-cv-rows li { grid-template-columns: minmax(0, 1fr); }
   .tp-cv-updated { margin-left: 0; width: 100%; }
 }
+
+/* Mouse-over effects on single photos (Philosophy portrait, Elsewhere photo),
+   chosen in the admin: same looks as the homepage panels */
+.tp-photo[data-fx] img { transition: opacity .4s ease, filter .5s ease; }
+.tp-photo[data-fx]::after { content: ""; position: absolute; inset: 0; background: var(--accent);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.tp-photo.tp-hover-shadows::after { mix-blend-mode: screen; }
+.tp-photo.tp-hover-lights::after { mix-blend-mode: multiply; }
+@media (hover: hover) {
+  .tp-photo.tp-hover-colour:hover img { filter: none; }
+  .tp-photo.tp-hover-invert:hover img { filter: grayscale(1) invert(1); }
+  .tp-colour .tp-photo.tp-hover-invert:hover img { filter: invert(1); }
+  .tp-photo.tp-hover-warm:hover img { filter: grayscale(1) sepia(.55) contrast(1.05); }
+  .tp-colour .tp-photo.tp-hover-warm:hover img { filter: sepia(.55) contrast(1.05); }
+  .tp-photo.tp-hover-shadows:hover::after { opacity: .55; }
+  .tp-photo.tp-hover-lights:hover::after { opacity: .9; }
+}
