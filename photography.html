@@ -170,7 +170,11 @@
       $('emptyState').hidden = false;
       try {
         const photos = (await TP.get('photo')).filter(p => p && p.image);
-        photos.sort((a, b) => (b.year || 0) - (a.year || 0));
+        /* a new random order at every visit (Fisher–Yates shuffle) */
+        for (let i = photos.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [photos[i], photos[j]] = [photos[j], photos[i]];
+        }
         allPhotos = photos;
         $('emptyState').textContent = 'No photos yet.';
         buildSeriesBar(photos);
