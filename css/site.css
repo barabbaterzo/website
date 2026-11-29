@@ -341,7 +341,8 @@ a:hover { color: #000; }
 /* Desktop: three-column grid. Name over photos 1–2, "Get in touch" over photo 3, photos below to the bottom */
 @media (min-width: 821px) {
   .tp-home-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: 18px; row-gap: 28px; }
-  .tp-home-tri .tp-home-title { grid-column: 1 / 3; grid-row: 1; align-self: end; }
+  .tp-home-tri .tp-home-title { grid-column: 1 / -1; grid-row: 1; align-self: end; }
+  .tp-home.tp-home-tri { padding-left: 10vw; padding-right: 10vw; } /* wider side margins on the homepage */
   .tp-home-tri .tp-home-foot { grid-column: 3; grid-row: 1; align-self: end; justify-content: flex-end; padding-bottom: 10px; }
   .tp-home-tri .tp-shots { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
 }
