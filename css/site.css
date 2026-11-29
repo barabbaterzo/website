@@ -123,8 +123,9 @@ a:hover { color: #000; }
 
 /* ── Photography ── */
 .tp-intro { align-items: end; padding-bottom: 56px; }
-.tp-intro p { margin: 0; padding-right: 16px; font-size: 19px; line-height: 1.62; max-width: 34em; }
-.tp-intro p.tp-intro-note { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tp-intro p { margin: 0; padding-right: 16px; font-size: 19px; line-height: 1.62; max-width: 38em; }
+.tp-intro-text { display: flex; flex-direction: column; gap: 12px; }
+.tp-intro p.tp-intro-note { margin-top: 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .tp-filter { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -24px 0 32px; }
 .tp-filter button { background: none; border: 0; padding: 10px 0; cursor: pointer; color: var(--muted); font: inherit; }
 .tp-filter button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }

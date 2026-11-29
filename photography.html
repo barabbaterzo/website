@@ -40,8 +40,11 @@
     </header>
 
     <section class="tp-intro">
-      <p id="photoIntro">I mostly shoot with a Sony A7V using only prime lenses (favoring 55mm, 85mm, and 135mm), and a Ricoh GRIIIx (40mm equivalent).<br />I have a passion for nocturnal landscapes, neon-lit streets, and the atmospheric mist of East Asian cityscapes.</p>
-      <p class="tp-intro-note">(The photos appear in a random order at every visit: their position is not a ranking.)</p>
+      <div class="tp-intro-text" id="photoIntro">
+        <p>I mostly shoot with a Sony A7V using only prime lenses (favoring 55mm, 85mm, and 135mm), and a Ricoh GRIIIx (40mm equivalent).</p>
+        <p>I have a passion for nocturnal landscapes, neon-lit streets, and the atmospheric mist of East Asian cityscapes.</p>
+      </div>
+      <p class="tp-intro-note">Photos are shown in random order at every visit; no ranking is implied.</p>
     </section>
 
     <main>
@@ -165,7 +168,7 @@
     (async () => {
       TP.main('siteSettings').then(TP.common).catch(() => {});
       TP.main('siteContent').then(sc => {
-        if (sc && sc.photoIntro) $('photoIntro').innerHTML = TP.esc(sc.photoIntro.trim()).replace(/\n+/g, '<br />');
+        if (sc && sc.photoIntro) $('photoIntro').innerHTML = sc.photoIntro.trim().split(/\n+/).map(l => '<p>' + TP.esc(l.trim()) + '</p>').join('');
       }).catch(() => {});
 
       $('emptyState').hidden = false;
