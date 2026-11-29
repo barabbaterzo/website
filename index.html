@@ -53,11 +53,12 @@
   <script src="/js/site.js"></script>
   <script>
     /* Desktop: the name fills exactly the width of the three photos below it */
+    const FIT_TITLE = false; /* true: the name fills the width of the photos; false: fixed size from the stylesheet */
     function fitTitle() {
       const t = document.getElementById('homeTitle');
       if (!t) return;
       t.style.fontSize = '';
-      if (window.innerWidth <= 820) return;
+      if (!FIT_TITLE || window.innerWidth <= 820) return;
       const r = document.createRange(); r.selectNodeContents(t);
       const textW = r.getBoundingClientRect().width, boxW = t.clientWidth;
       if (!textW || !boxW) return;
