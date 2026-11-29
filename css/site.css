@@ -310,7 +310,8 @@ a:hover { color: #000; }
 /* ── Publications / Talks section titles ── */
 .tp-pubs-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; margin-bottom: 28px; }
 .tp-pubs-title a.tp-label { color: var(--accent); text-underline-offset: 3px; }
-.tp-section-title { margin: 0; font-size: clamp(30px, 3vw, 40px); }
+.tp-section-title { margin: 0; font-size: clamp(22px, 2vw, 26px); letter-spacing: 0.04em; }
+.tp-pubs-head a.tp-fulllist { color: var(--accent); }
 #pubGroups .tp-subsection:first-child { margin-top: 0; }
 .tp-pubs-head h3 { margin: 0; }
 /* monographs and edited volumes: the title is the book, in italics */

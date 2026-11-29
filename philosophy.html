@@ -54,11 +54,10 @@
       <section class="tp-pubs" aria-labelledby="pubs-h">
         <div class="tp-pubs-title">
           <h2 id="pubs-h" class="tp-display tp-section-title">Publications</h2>
-          <a class="tp-label" href="https://icp.academia.edu/TomasoPignocchi">Full list on Academia.edu</a>
         </div>
         <div id="pubGroups">
         <div class="tp-subsection" data-group="article">
-        <div class="tp-pubs-head"><h3 class="tp-label">Peer-reviewed articles</h3></div>
+        <div class="tp-pubs-head"><h3 class="tp-label">Peer-reviewed articles</h3><a class="tp-label tp-fulllist" href="https://icp.academia.edu/TomasoPignocchi">Full list on Academia.edu</a></div>
         <ol class="tp-publist" id="pubList">
           <li class="tp-pub"><div class="tp-pub-title">«No Room for Play»: Anatomy of a Reactive Fantasy<span class="tp-tag">Forthcoming</span></div><div class="tp-pub-cite"><span class="tp-journal">Pòlemos. Materiali di filosofia e critica sociale</span><span class="tp-journal-details">, vol. 2/25 (2026)</span></div></li>
           <li class="tp-pub"><div class="tp-pub-title"><a href="https://doi.org/10.3917/trans.179.0195">Une question de perspectives. Images, formes de vie et transformation philosophique entre Wittgenstein et Nietzsche</a></div><div class="tp-pub-cite"><span class="tp-journal">Transversalités</span><span class="tp-journal-details">, vol. 179, pp. 205-217 (2026)</span></div></li>
@@ -124,10 +123,14 @@
                           ['chapter', 'Book chapters'], ['review', 'Book reviews'], ['other', 'Other']];
           const known = GROUPS.map(g => g[0]);
           const typeOf = p => known.includes(p.pubType) ? p.pubType : (p.pubType ? 'other' : 'article');
+          /* the "Full list" link sits on the line of the first group's label */
+          const fullList = '<a class="tp-label tp-fulllist" href="https://icp.academia.edu/TomasoPignocchi">Full list on Academia.edu</a>';
+          let first = true;
           document.getElementById('pubGroups').innerHTML = GROUPS.map(([key, label]) => {
             const items = pubs.filter(p => typeOf(p) === key);
             if (!items.length) return '';
-            return '<div class="tp-subsection" data-group="' + key + '"><div class="tp-pubs-head"><h3 class="tp-label">' + label + '</h3></div>' +
+            const link = first ? fullList : ''; first = false;
+            return '<div class="tp-subsection" data-group="' + key + '"><div class="tp-pubs-head"><h3 class="tp-label">' + label + '</h3>' + link + '</div>' +
               '<ol class="tp-publist">' + items.map(pubItem).join('') + '</ol></div>';
           }).join('');
         }
