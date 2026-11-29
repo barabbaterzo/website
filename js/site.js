@@ -111,3 +111,29 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
 });
+
+/* Email address, protected from harvesters: it is not in the HTML at all.
+   It is put together here only after the visitor interacts with the page
+   (or after a few seconds), so bots that read the source, or render the page
+   quickly without interacting, never see it. Without JavaScript nothing is shown. */
+(() => {
+  const P = [[67, 66, 73, 73, 69, 68, 77, 67, 90, 4, 69, 89, 75, 71, 69, 94], [71, 69, 73, 4, 70, 67, 75, 71, 77]];
+  const dec = a => a.slice().reverse().map(c => String.fromCharCode(c ^ 42)).join('');
+  let done = false;
+  function reveal() {
+    if (done) return; done = true;
+    EV.forEach(e => removeEventListener(e, reveal, true));
+    const addr = dec(P[0]) + String.fromCharCode(64) + dec(P[1]);
+    document.querySelectorAll('[data-email]').forEach(el => {
+      const a = document.createElement('a');
+      a.href = 'mai' + 'lto:' + addr;
+      a.textContent = addr;
+      if (el.dataset.email) a.className = el.dataset.email;
+      el.replaceWith(a);
+    });
+    document.querySelectorAll('[data-email-wrap]').forEach(el => { el.hidden = false; });
+  }
+  const EV = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'focusin'];
+  EV.forEach(e => addEventListener(e, reveal, { capture: true, passive: true }));
+  setTimeout(reveal, 3500);
+})();

@@ -7,17 +7,5 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
-  "workers_dev": true,
-  "kv_namespaces": [
-    {
-      "binding": "KV",
-      "id": "1643f7c4f6ab4d689c8d1ef9ec2dec32"
-    }
-  ],
-  "send_email": [
-    {
-      "name": "CONTACT_EMAIL",
-      "destination_address": "tomaso.pignocchi@gmail.com"
-    }
-  ]
+  "workers_dev": true
 }

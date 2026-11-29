@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tomaso Pignocchi — Philosophy, Photography, Publications</title>
-  <meta name="description" content="Tomaso Pignocchi is a philosopher and photographer. Explore publications, philosophy, photography, and contact information." />
+  <meta name="description" content="Tomaso Pignocchi is a philosopher and photographer. Explore publications, philosophy and photography." />
   <link rel="canonical" href="https://tomasopignocchi.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tomaso Pignocchi" />
   <meta property="og:title" content="Tomaso Pignocchi — Philosophy, Photography, Publications" />
-  <meta property="og:description" content="Tomaso Pignocchi is a philosopher and photographer. Explore publications, philosophy, photography, and contact information." />
+  <meta property="og:description" content="Tomaso Pignocchi is a philosopher and photographer. Explore publications, philosophy and photography." />
   <meta property="og:url" content="https://tomasopignocchi.com/" />
   <meta property="og:image" content="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1200&amp;h=630&amp;fit=fill&amp;fm=jpg&amp;q=80" />
   <meta property="og:image:width" content="1200" />
@@ -70,8 +70,8 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitTitle(); showTitle(); });
     else document.addEventListener('DOMContentLoaded', () => { fitTitle(); showTitle(); });
     setTimeout(showTitle, 1500); /* safety net */
-    /* old links to the contact section now go to the contact page */
-    if (location.hash === '#contact') location.replace('contact.html');
+    /* old links to the contact section now go to the email under the bio */
+    if (location.hash === '#contact') location.replace('philosophy.html#contact');
     (async () => {
       try {
         const ss = await TP.main('siteSettings');
