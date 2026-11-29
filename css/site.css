@@ -125,9 +125,9 @@ a:hover { color: #000; }
 .tp-intro { align-items: end; padding-bottom: 56px; }
 .tp-intro p { margin: 0; font-size: 19px; line-height: 1.62; }
 /* the text ends where the 2nd column of the photo grid ends (3 columns, 18px gaps) */
-.tp-intro-text { display: flex; flex-direction: column; gap: 12px; max-width: calc((100% - 36px) * 2 / 3 + 18px); }
+.tp-intro-text { display: flex; flex-direction: column; gap: 0; max-width: calc((100% - 36px) * 2 / 3 + 18px); }
 @media (max-width: 900px) { .tp-intro-text { max-width: none; } }
-.tp-intro p.tp-intro-note { margin-top: 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tp-intro p.tp-intro-note { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .tp-filter { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -24px 0 32px; }
 .tp-filter button { background: none; border: 0; padding: 10px 0; cursor: pointer; color: var(--muted); font: inherit; }
 .tp-filter button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
