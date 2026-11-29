@@ -250,7 +250,7 @@ a:hover { color: #000; }
 .tp-page-title { margin: 0 0 28px; }
 /* Philosophy: the name is the title, on the same line as the menu */
 .tp-header-name { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; padding-bottom: 40px; }
-.tp-name-title { margin: 0; font-size: clamp(36px, 3.6vw, 52px); white-space: nowrap; }
+.tp-name-title { margin: 0; font-size: clamp(34px, 3.3vw, 48px); white-space: nowrap; }
 @media (max-width: 820px) { .tp-name-title { white-space: normal; font-size: clamp(44px, 14vw, 64px); } }
 .tp-display [data-site-title] { text-transform: uppercase; }
 
@@ -349,3 +349,25 @@ a:hover { color: #000; }
 
 /* homepage: on computers the name appears only once it has its final size */
 @media (min-width: 821px) { .tp-js .tp-home-tri .tp-home-title:not(.is-fitted) { visibility: hidden; } }
+
+/* ── CV page ── */
+.tp-cv-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin: 0 0 8px; }
+.tp-cv-links a { color: var(--accent); text-underline-offset: 3px; }
+.tp-cv-updated { margin-left: auto; color: var(--muted); }
+.tp-cv-section { margin-top: 48px; }
+.tp-cv-section .tp-section-title { margin-bottom: 18px; }
+.tp-cv-sub { margin: 26px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.tp-cv-section .tp-section-title + .tp-cv-sub { margin-top: 0; }
+.tp-cv-rows, .tp-cv-list { list-style: none; margin: 0; padding: 0; }
+.tp-cv-rows li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 28px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.tp-cv-list li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.tp-cv-section .tp-section-title + .tp-cv-rows, .tp-cv-section .tp-section-title + .tp-cv-list { border-top: 1px solid var(--ink); }
+.tp-cv-date { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.tp-cv-item, .tp-cv-list li, .tp-cv-text { font-size: 15.5px; line-height: 1.55; }
+.tp-cv-note { display: block; margin-top: 3px; color: var(--ink-2); font-size: 14.5px; }
+.tp-cv-text { margin: 0; padding-top: 12px; border-top: 1px solid var(--ink); }
+.tp-cv a { text-underline-offset: 3px; }
+@media (max-width: 820px) {
+  .tp-cv-rows li { grid-template-columns: minmax(0, 1fr); }
+  .tp-cv-updated { margin-left: 0; width: 100%; }
+}
