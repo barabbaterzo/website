@@ -296,7 +296,7 @@ a:hover { color: #000; }
 .tp-pub-cite { margin-top: 5px; font-size: 15px; line-height: 1.45; }
 .tp-journal { font-style: italic; color: var(--accent); }
 .tp-journal-details { color: var(--muted); font-size: 13.5px; }
-.tp-pub-abstract { margin-top: 10px; max-width: 46em; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.tp-pub-abstract { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
 .tp-pub-abstract p { margin: 0 0 8px; }
 .tp-pub-abstract p:last-child { margin-bottom: 0; }
 .tp-pub-links { margin-top: 10px; display: flex; gap: 18px; }
