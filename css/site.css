@@ -324,7 +324,7 @@ a:hover { color: #000; }
 
 /* ── Homepage as a triptych: name on one line, three tall photos side by side ── */
 .tp-home-tri { display: flex; flex-direction: column; gap: 28px; min-height: 100vh; box-sizing: border-box; }
-.tp-home-tri .tp-home-title { order: 0; margin: 0; font-size: clamp(48px, 5.6vw, 96px); line-height: 0.9; white-space: nowrap; } /* try: smaller name (the page script can instead fit it to the photos' width) */
+.tp-home-tri .tp-home-title { order: 0; margin: 0; font-size: clamp(48px, 6.4vw, 140px); line-height: 0.9; white-space: nowrap; } /* desktop: fitted by the page script to the first two photos */
 .tp-home-tri .tp-home-title br { display: none; }
 .tp-home-tri .tp-shots { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; gap: 18px; min-height: 52vh; }
 .tp-home-tri .tp-shot { min-height: 0; aspect-ratio: auto; }
@@ -336,4 +336,12 @@ a:hover { color: #000; }
   .tp-home-tri .tp-shots { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
   .tp-home-tri .tp-shot { aspect-ratio: 3 / 2; }
   .tp-home-tri .tp-home-foot { padding-bottom: 8px; }
+}
+
+/* Desktop: three-column grid. Name over photos 1–2, "Get in touch" over photo 3, photos below to the bottom */
+@media (min-width: 821px) {
+  .tp-home-tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: 18px; row-gap: 28px; }
+  .tp-home-tri .tp-home-title { grid-column: 1 / 3; grid-row: 1; align-self: end; }
+  .tp-home-tri .tp-home-foot { grid-column: 3; grid-row: 1; align-self: end; justify-content: flex-end; padding-bottom: 10px; }
+  .tp-home-tri .tp-shots { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
 }

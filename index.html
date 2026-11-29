@@ -53,16 +53,19 @@
   <script src="/js/site.js"></script>
   <script>
     /* Desktop: the name fills exactly the width of the three photos below it */
-    const FIT_TITLE = false; /* true: the name fills the width of the photos; false: fixed size from the stylesheet */
+    const FIT_TITLE = true; /* desktop: the name spans exactly the first two photos */
     function fitTitle() {
       const t = document.getElementById('homeTitle');
       if (!t) return;
       t.style.fontSize = '';
       if (!FIT_TITLE || window.innerWidth <= 820) return;
+      const shots = document.querySelectorAll('.tp-shot');
       const r = document.createRange(); r.selectNodeContents(t);
-      const textW = r.getBoundingClientRect().width, boxW = t.clientWidth;
-      if (!textW || !boxW) return;
-      const size = parseFloat(getComputedStyle(t).fontSize) * boxW / textW;
+      const textW = r.getBoundingClientRect().width;
+      /* target: from the name's left edge to the right edge of the second photo */
+      const target = shots.length > 1 ? shots[1].getBoundingClientRect().right - t.getBoundingClientRect().left : t.clientWidth;
+      if (!textW || !target) return;
+      const size = parseFloat(getComputedStyle(t).fontSize) * target / textW;
       t.style.fontSize = (size * 0.999).toFixed(2) + 'px';
     }
     window.addEventListener('resize', fitTitle);
