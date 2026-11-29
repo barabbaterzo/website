@@ -18,12 +18,13 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
   <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/assets/fonts/jost-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://images.ctfassets.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/fonts.css" />
   <link rel="stylesheet" href="/css/site.css" />
-  <script>try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
+  <script>document.documentElement.classList.add('tp-js');try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
 </head>
 <body>
   <main class="tp-home tp-home-tri">
@@ -63,9 +64,12 @@
       const size = parseFloat(getComputedStyle(t).fontSize) * target / textW;
       t.style.fontSize = (size * 0.999).toFixed(2) + 'px';
     }
+    /* the name stays hidden until it has its final size, so it never visibly jumps */
+    function showTitle() { const t = document.getElementById('homeTitle'); if (t) t.classList.add('is-fitted'); }
     window.addEventListener('resize', fitTitle);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
-    document.addEventListener('DOMContentLoaded', fitTitle);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitTitle(); showTitle(); });
+    else document.addEventListener('DOMContentLoaded', () => { fitTitle(); showTitle(); });
+    setTimeout(showTitle, 1500); /* safety net */
     /* old links to the contact section now go to the contact page */
     if (location.hash === '#contact') location.replace('contact.html');
     (async () => {

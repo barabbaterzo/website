@@ -346,3 +346,6 @@ a:hover { color: #000; }
   .tp-home-tri .tp-home-foot { grid-column: 3; grid-row: 1; align-self: end; justify-content: flex-end; padding-bottom: 10px; }
   .tp-home-tri .tp-shots { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
 }
+
+/* homepage: on computers the name appears only once it has its final size */
+@media (min-width: 821px) { .tp-js .tp-home-tri .tp-home-title:not(.is-fitted) { visibility: hidden; } }
