@@ -306,3 +306,15 @@ a:hover { color: #000; }
   .tp-pub-title { font-size: 17px; }
   .tp-pub-cite { font-size: 14.5px; }
 }
+
+/* ── Publications / Talks section titles ── */
+.tp-pubs-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; margin-bottom: 28px; }
+.tp-pubs-title a.tp-label { color: var(--accent); text-underline-offset: 3px; }
+.tp-section-title { margin: 0; font-size: clamp(30px, 3vw, 40px); }
+#pubGroups .tp-subsection:first-child { margin-top: 0; }
+.tp-pubs-head h3 { margin: 0; }
+.tp-talks { margin-top: 88px; }
+/* monographs and edited volumes: the title is the book, in italics */
+.tp-pub-book .tp-pub-title { font-style: italic; }
+.tp-pub-book .tp-pub-ed, .tp-pub-book .tp-tag { font-style: normal; }
+.tp-pub-book .tp-journal { font-style: normal; }

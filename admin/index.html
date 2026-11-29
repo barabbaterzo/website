@@ -988,7 +988,7 @@
           <input type="text" id="pub-title" placeholder="Full title of the paper" />
         </div>
         <div class="form-group full">
-          <label>Venue <span style="color:var(--ink3);font-size:0.48rem">(journal, pages, etc.)</span></label>
+          <label>Venue <span style="color:var(--ink3);font-size:0.48rem">(journal, volume, pages; for a book: publisher, city)</span></label>
           <input type="text" id="pub-venue" placeholder="Synthese, vol. 205, pp. 1–25" />
         </div>
         <div class="form-group">
@@ -999,6 +999,8 @@
           <label>Type</label>
           <select id="pub-type">
             <option value="article">Peer-reviewed article</option>
+            <option value="book">Monograph (book)</option>
+            <option value="edited">Edited volume</option>
             <option value="chapter">Book chapter</option>
             <option value="review">Book review</option>
             <option value="other">Other</option>
@@ -2396,6 +2398,8 @@
             <div class="form-group"><label>Year</label><input type="number" min="1900" max="2099" data-field="year" value="${p.year || ''}" /></div>
             <div class="form-group"><label>Type</label><select data-field="pubType">
               <option value="article" ${p.pubType==='article'?'selected':''}>Article</option>
+              <option value="book" ${p.pubType==='book'?'selected':''}>Monograph</option>
+              <option value="edited" ${p.pubType==='edited'?'selected':''}>Edited volume</option>
               <option value="chapter" ${p.pubType==='chapter'?'selected':''}>Chapter</option>
               <option value="review" ${p.pubType==='review'?'selected':''}>Review</option>
               <option value="other" ${p.pubType==='other'?'selected':''}>Other</option>

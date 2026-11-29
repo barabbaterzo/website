@@ -52,10 +52,13 @@
       </div>
 
       <section class="tp-pubs" aria-labelledby="pubs-h">
-        <div class="tp-pubs-head">
-          <h2 id="pubs-h" class="tp-label">Peer-reviewed articles</h2>
+        <div class="tp-pubs-title">
+          <h2 id="pubs-h" class="tp-display tp-section-title">Publications</h2>
           <a class="tp-label" href="https://icp.academia.edu/TomasoPignocchi">Full list on Academia.edu</a>
         </div>
+        <div id="pubGroups">
+        <div class="tp-subsection" data-group="article">
+        <div class="tp-pubs-head"><h3 class="tp-label">Peer-reviewed articles</h3></div>
         <ol class="tp-publist" id="pubList">
           <li class="tp-pub"><div class="tp-pub-title">«No Room for Play»: Anatomy of a Reactive Fantasy<span class="tp-tag">Forthcoming</span></div><div class="tp-pub-cite"><span class="tp-journal">Pòlemos. Materiali di filosofia e critica sociale</span><span class="tp-journal-details">, vol. 2/25 (2026)</span></div></li>
           <li class="tp-pub"><div class="tp-pub-title"><a href="https://doi.org/10.3917/trans.179.0195">Une question de perspectives. Images, formes de vie et transformation philosophique entre Wittgenstein et Nietzsche</a></div><div class="tp-pub-cite"><span class="tp-journal">Transversalités</span><span class="tp-journal-details">, vol. 179, pp. 205-217 (2026)</span></div></li>
@@ -67,16 +70,13 @@
           <li class="tp-pub"><div class="tp-pub-title"><a href="http://www.rifl.unical.it/index.php/rifl/article/view/747/725">Sull'uso della similitudine e del paradosso nel Tractatus di Wittgenstein e nel buddhismo</a></div><div class="tp-pub-cite"><span class="tp-journal">Rivista Italiana di Filosofia del Linguaggio</span><span class="tp-journal-details">, vol. 17/1, pp. 96–108 (2023)</span></div></li>
           <li class="tp-pub"><div class="tp-pub-title"><a href="https://philpapers.org/archive/PIGOAA.pdf">Ordinary Aesthetics and Ethics in the Haiku Poetry of Matsuo Bashō: A Wittgensteinian Perspective</a></div><div class="tp-pub-cite"><span class="tp-journal">Open Philosophy</span><span class="tp-journal-details">, vol. 6/1, pp. 1–16 (2023)</span></div></li>
         </ol>
-
-        <div class="tp-subsection" id="chaptersSection" hidden>
-          <div class="tp-pubs-head"><h2 class="tp-label">Book chapters</h2></div>
-          <ol class="tp-publist" id="chapterList"></ol>
         </div>
-
-        <div class="tp-subsection" id="talksSection" hidden>
-          <div class="tp-pubs-head"><h2 class="tp-label">Talks</h2></div>
-          <ol class="tp-publist" id="talkList"></ol>
         </div>
+      </section>
+
+      <section class="tp-pubs tp-talks" id="talksSection" aria-labelledby="talks-h" hidden>
+        <div class="tp-pubs-title"><h2 id="talks-h" class="tp-display tp-section-title">Talks</h2></div>
+        <ol class="tp-publist" id="talkList"></ol>
       </section>
     </main>
 
@@ -103,8 +103,9 @@
       const link = TP.safeUrl(p.link), pdf = TP.safeUrl(p.pdfUrl);
       const title = link ? '<a href="' + TP.esc(link) + '">' + TP.esc(p.title) + '</a>' : TP.esc(p.title);
       const abs = String(p.abstract || '').trim();
-      return '<li class="tp-pub">' +
-        '<div class="tp-pub-title">' + title + (p.forthcoming ? '<span class="tp-tag">Forthcoming</span>' : '') + '</div>' +
+      const book = p.pubType === 'book' || p.pubType === 'edited';
+      return '<li class="tp-pub' + (book ? ' tp-pub-book' : '') + '">' +
+        '<div class="tp-pub-title">' + title + (p.pubType === 'edited' ? ' <span class="tp-pub-ed">(ed.)</span>' : '') + (p.forthcoming ? '<span class="tp-tag">Forthcoming</span>' : '') + '</div>' +
         '<div class="tp-pub-cite">' + citeHtml(p.venue, p.year) + '</div>' +
         (abs ? '<div class="tp-pub-abstract">' + TP.paragraphs(abs) + '</div>' : '') +
         (pdf ? '<div class="tp-pub-links tp-label"><a href="' + TP.esc(pdf) + '">PDF</a></div>' : '') +
@@ -130,12 +131,17 @@
       try {
         const pubs = await TP.get('publication', { order: 'fields.order,-fields.year' });
         if (pubs && pubs.length) {
-          const chapters = pubs.filter(p => p.pubType === 'chapter');
-          const articles = pubs.filter(p => p.pubType !== 'chapter');
-          document.getElementById('pubList').innerHTML = articles.map(pubItem).join('');
-          const cs = document.getElementById('chaptersSection');
-          document.getElementById('chapterList').innerHTML = chapters.map(pubItem).join('');
-          cs.hidden = !chapters.length;
+          /* groups under "Publications", in this order; only the ones with items are shown */
+          const GROUPS = [['book', 'Monographs'], ['edited', 'Edited volumes'], ['article', 'Peer-reviewed articles'],
+                          ['chapter', 'Book chapters'], ['review', 'Book reviews'], ['other', 'Other']];
+          const known = GROUPS.map(g => g[0]);
+          const typeOf = p => known.includes(p.pubType) ? p.pubType : (p.pubType ? 'other' : 'article');
+          document.getElementById('pubGroups').innerHTML = GROUPS.map(([key, label]) => {
+            const items = pubs.filter(p => typeOf(p) === key);
+            if (!items.length) return '';
+            return '<div class="tp-subsection" data-group="' + key + '"><div class="tp-pubs-head"><h3 class="tp-label">' + label + '</h3></div>' +
+              '<ol class="tp-publist">' + items.map(pubItem).join('') + '</ol></div>';
+          }).join('');
         }
       } catch (e) { console.warn('Publications could not be loaded', e); }
 
