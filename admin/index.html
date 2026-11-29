@@ -1496,16 +1496,37 @@
         log('Please fill all three fields.', '#f88'); return;
       }
 
+      if (!/^CFPAT-/.test(mgmt)) {
+        log('The management token should start with "CFPAT-". Copy it again from Contentful (Account settings → CMA tokens).', '#f88'); return;
+      }
+
+      /* check the token with Contentful before saving it */
+      log('Checking the management token…');
+      try {
+        const chk = await fetch(`https://api.contentful.com/spaces/${encodeURIComponent(spaceId)}`, { headers: { Authorization: `Bearer ${mgmt}` } });
+        if (chk.status === 401) {
+          log('Contentful says this management token is not valid. It may have been copied incompletely (it is long: select it all), or it has expired or been revoked. Create a new one in Contentful → Account settings → CMA tokens and paste it here. Nothing was saved.', '#f88');
+          return;
+        }
+        if (chk.status === 403 || chk.status === 404) {
+          log('This token works, but it cannot open the space "' + spaceId + '". Check the Space ID, and that the token belongs to the account that owns the space. Nothing was saved.', '#f88');
+          return;
+        }
+      } catch (e) { /* network problem: carry on, the steps below will report it */ }
+
       CF.saveCfg({ spaceId, deliveryToken: delivery, mgmtToken: mgmt });
-      log('Credentials saved. Creating content types…');
+      log('Token is valid. Credentials saved. Checking content types…');
 
       try {
         const results = await CF.createContentTypes();
+        let failed = 0;
         results.forEach(r => {
+          if (r.status === 'error') failed++;
           log(`  ${r.id}: ${r.status}${r.message ? ' — ' + r.message : ''}`,
             r.status === 'error' ? '#f88' : '#8f8');
         });
-        log('✓ Setup complete! Close this panel and start uploading photos.');
+        if (failed) log('Setup not complete: ' + failed + ' step(s) failed (see above).', '#f88');
+        else log('✓ Setup complete! You can close this panel.');
         updateCFStatus();
         loadPhotos();
       } catch (e) {
