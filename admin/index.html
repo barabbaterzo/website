@@ -1761,6 +1761,7 @@
       photos = list;
       list.forEach(p => { if (p.series) seriesNames.add(p.series); });
       renderPhotoList(list);
+      if (typeof renderLayoutSPickers === 'function') renderLayoutSPickers(list);
     }
 
     function renderPhotoList(list) {
@@ -3096,20 +3097,21 @@
     bindLayoutSCropDrag('s1');
     bindLayoutSCropDrag('s2');
     bindLayoutSCropDrag('s3');
-    async function loadLayoutS() {
-      if (!CF.hasReadAccess()) return;
-      try {
-        const [ss, photoList] = await Promise.all([CF.getFresh('siteSettings'), CF.getFresh('photo')]);
-        /* Populate photo picker grids */
+    /* Thumbnails under each homepage panel ("Scegli dalle foto caricate").
+       Called at load and again whenever the photo list changes (upload, edit,
+       delete), so newly uploaded photos can be picked straight away. */
+    function renderLayoutSPickers(photoList) {
         ['s1','s2','s3'].forEach(p => {
           const grid = document.getElementById(p+'-picker-grid');
           if (!grid || !photoList) return;
+          const current = (document.getElementById(p+'-url') || {}).value || '';
           grid.innerHTML = '';
           photoList.forEach(ph => {
             if (!ph.image) return;
             const img = document.createElement('img');
             img.src = CF.img(ph.image, 400); img.alt = ph.title||''; img.loading = 'lazy';
             img.style.cssText = 'width:100%;aspect-ratio:3/2;object-fit:cover;cursor:pointer;border-radius:2px;border:2px solid transparent;transition:border-color 0.15s';
+            if (current && ph.image.split('?')[0] === current.split('?')[0]) img.style.borderColor = 'var(--ink)';
             img.onclick = () => {
               document.getElementById(p+'-url').value = ph.image;
               const prev = document.getElementById(p+'-preview');
@@ -3120,6 +3122,12 @@
             grid.appendChild(img);
           });
         });
+    }
+    async function loadLayoutS() {
+      if (!CF.hasReadAccess()) return;
+      try {
+        const [ss, photoList] = await Promise.all([CF.getFresh('siteSettings'), CF.getFresh('photo')]);
+        renderLayoutSPickers(photoList);
         bindLayoutSCropDrag('s1');
         bindLayoutSCropDrag('s2');
         bindLayoutSCropDrag('s3');
