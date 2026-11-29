@@ -78,10 +78,9 @@ a:hover { color: #000; }
 /* ── Text blocks ── */
 .tp-prose { display: flex; flex-direction: column; gap: 18px; font-size: 19px; line-height: 1.62; max-width: 38em; }
 .tp-prose p { margin: 0; }
-.tp-bio-block { display: flex; flex-direction: column; gap: 18px; }
-.tp-email-line[hidden] { visibility: hidden; }
-.tp-email-line a { text-decoration: none; border-bottom: 1px solid #bdbdbd; }
-.tp-email-line a:hover { border-bottom-color: currentColor; }
+.tp-email-pending { visibility: hidden; }
+.tp-contact-sentence a { text-decoration: none; border-bottom: 1px solid #bdbdbd; }
+.tp-contact-sentence a:hover { border-bottom-color: currentColor; }
 
 /* ── Footer ── */
 [data-site-title] { text-transform: capitalize; }
@@ -221,7 +220,6 @@ a:hover { color: #000; }
   .tp-home-foot img { height: 19px; }
   .tp-col-text { gap: 28px; padding-right: 0; }
   .tp-prose { font-size: 15.5px; line-height: 1.6; gap: 12px; max-width: none; }
-  .tp-bio-block { gap: 12px; }
   .tp-pubs { margin-top: 48px; }
   .tp-pubs-head { padding-bottom: 10px; }
   .tp-pub { grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1fr); gap: 4px 32px; padding: 13px 0; }

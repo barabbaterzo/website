@@ -113,27 +113,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* Email address, protected from harvesters: it is not in the HTML at all.
-   It is put together here only after the visitor interacts with the page
-   (or after a few seconds), so bots that read the source, or render the page
-   quickly without interacting, never see it. Without JavaScript nothing is shown. */
-(() => {
+   It is put together here only after a real visitor interacts with the page
+   (mouse, touch, scroll or keyboard). Bots that read the source, or render the
+   page without interacting, never see it. Without JavaScript nothing is shown.
+   Placeholders: <span data-email></span> inside an element with class
+   "tp-email-pending" (kept invisible, with its space reserved, until then). */
+const TPmail = (() => {
   const P = [[67, 66, 73, 73, 69, 68, 77, 67, 90, 4, 69, 89, 75, 71, 69, 94], [71, 69, 73, 4, 70, 67, 75, 71, 77]];
   const dec = a => a.slice().reverse().map(c => String.fromCharCode(c ^ 42)).join('');
-  let done = false;
-  function reveal() {
-    if (done) return; done = true;
-    EV.forEach(e => removeEventListener(e, reveal, true));
+  const EV = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'focusin'];
+  let revealed = false;
+  function fill(root) {
+    if (!revealed) return;
     const addr = dec(P[0]) + String.fromCharCode(64) + dec(P[1]);
-    document.querySelectorAll('[data-email]').forEach(el => {
+    (root || document).querySelectorAll('[data-email]').forEach(el => {
       const a = document.createElement('a');
       a.href = 'mai' + 'lto:' + addr;
       a.textContent = addr;
       if (el.dataset.email) a.className = el.dataset.email;
       el.replaceWith(a);
     });
-    document.querySelectorAll('[data-email-wrap]').forEach(el => { el.hidden = false; });
+    (root || document).querySelectorAll('.tp-email-pending').forEach(el => el.classList.remove('tp-email-pending'));
   }
-  const EV = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'focusin'];
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    EV.forEach(e => removeEventListener(e, reveal, true));
+    fill(document);
+  }
   EV.forEach(e => addEventListener(e, reveal, { capture: true, passive: true }));
-  setTimeout(reveal, 3500);
+  return { fill };
 })();

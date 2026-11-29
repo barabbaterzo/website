@@ -44,13 +44,10 @@
           <div class="tp-photo tp-bw tp-portrait"><img id="portrait" alt="Portrait of Tomaso Pignocchi" src="https://images.ctfassets.net/fejt7dmbrv9e/jyCPFKBxvfGjI0JlSZvJR/50d83a4917a4021114836ff13758e07d/1773235849198.jpg?w=900&amp;fm=webp&amp;q=82" /></div>
         </div>
         <div class="tp-col-text">
-          <div class="tp-bio-block">
           <div class="tp-prose" id="bio">
             <p>I am a Ph.D. candidate in philosophy at the Catholic University of Paris and the University of Rome LUMSA, where I also serve as a teaching assistant. I hold the same position at Sapienza University of Rome, working in Ethics and Philosophy of Psychology. I am currently an International Guest Research Associate at Kyoto University.</p>
             <p>My research explores the relation between the foundationalist impulse at work in a significant strand of the philosophical tradition and the deeper needs that may underlie it. More specifically, I explore Wittgenstein’s later philosophy in dialogue with Buddhist thought, especially the Madhyamaka school of Buddhism, with particular attention to language and to philosophy as a practice of clarification and transformation rather than system-building. I also draw on psychoanalytic thought and on thinkers such as Nietzsche, Schopenhauer, Hamann, and Kierkegaard.</p>
             <p>Outside philosophy, I take photographs, especially while travelling; you can find some of my work in the photography section of this site. I also love wine and run a wine bar in Rome with some of my closest friends.</p>
-          </div>
-          <div class="tp-prose tp-email-line" id="contact" data-email-wrap hidden><p>Email: <span data-email></span></p></div>
           </div>
         </div>
       </div>
@@ -111,13 +108,25 @@
         '</li>';
     }
 
+    /* "Feel free to contact me at …" at the end of the bio's last paragraph.
+       The address is filled in by TPmail (js/site.js) only for real visitors;
+       until then the sentence is invisible but keeps its space, so nothing jumps. */
+    function addContactSentence() {
+      const ps = document.querySelectorAll('#bio p');
+      const last = ps[ps.length - 1];
+      if (!last || last.querySelector('.tp-contact-sentence')) return;
+      last.insertAdjacentHTML('beforeend', ' <span class="tp-contact-sentence tp-email-pending" id="contact">Feel free to contact me at <span data-email>xxxxxx.xxxxxxxxx@xxxxx.xxx</span>.</span>');
+      TPmail.fill(last);
+    }
+    addContactSentence();
+
     (async () => {
       try {
         const [ss, sc] = await Promise.all([TP.main('siteSettings'), TP.main('siteContent')]);
         TP.common(ss);
         if (ss && ss.philosophyPortraitUrl) TP.setPhoto(document.getElementById('portrait'), ss.philosophyPortraitUrl, sc && sc.heroPosX, sc && sc.heroPosY, [600, 900, 1400], '(max-width: 820px) 100vw, 46vw');
         else if (sc) document.getElementById('portrait').style.objectPosition = (sc.heroPosX ?? 50) + '% ' + (sc.heroPosY ?? 38) + '%';
-        if (sc && sc.bioText) document.getElementById('bio').innerHTML = TP.paragraphs(sc.bioText);
+        if (sc && sc.bioText) { document.getElementById('bio').innerHTML = TP.paragraphs(sc.bioText); addContactSentence(); }
       } catch (e) { console.warn('Content could not be loaded', e); }
 
       try {
