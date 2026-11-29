@@ -165,6 +165,17 @@
       justify-content: center; line-height: 1;
     }
     .photo-card:hover .card-del { display: flex; }
+
+    /* Homepage panel framing tool: the whole photo, with the visible area as a frame */
+    .crop-help { font-size: 0.6rem; color: var(--ink3); margin-bottom: 0.4rem; }
+    .crop-wrap { background: #111; border: 1px solid var(--rule); border-radius: 3px; padding: 10px;
+      display: flex; justify-content: center; margin-bottom: 0.4rem; }
+    .crop-full { position: relative; line-height: 0; cursor: grab; user-select: none; touch-action: none; }
+    .crop-full:active { cursor: grabbing; }
+    .crop-full img { display: block; max-width: 100%; max-height: 360px; pointer-events: none; opacity: .45; }
+    .crop-frame { position: absolute; pointer-events: none; box-sizing: border-box; }
+    .crop-desk { border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); background-repeat: no-repeat; }
+    .crop-phone { border: 2px dashed rgba(255,255,255,.85); }
     .photo-card .card-edit {
       position: absolute; top: 0.3rem; left: 0.3rem; background: rgba(0,0,0,0.6);
       border: none; color: #fff; height: 20px; padding: 0 0.5rem; border-radius: 10px;
@@ -1218,13 +1229,16 @@
 
         <div style="margin-bottom:0.8rem">
           <label style="display:block;margin-bottom:0.4rem">Immagine selezionata</label>
-          <div id="s1-crop-tool" style="position:relative;width:100%;aspect-ratio:4 / 1;background:#111;border:1px solid var(--rule);border-radius:3px;overflow:hidden;cursor:crosshair;margin-bottom:0.4rem;user-select:none">
-            <img id="s1-preview" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:none;pointer-events:none" />
-            <div id="s1-crop-cross" style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
+          <p class="crop-help">Drag the white frame to choose what is shown. White frame: computer (vertical panel). Dashed frame: phone (horizontal panel).</p>
+          <div class="crop-wrap"><div id="s1-crop-tool" class="crop-full">
+            <img id="s1-preview" src="" alt="" style="display:none" onload="updateLayoutSPreview('s1')" />
+            <div class="crop-frame crop-desk" id="s1-frame-desk"></div><div class="crop-frame crop-phone" id="s1-frame-phone"></div>
+            <div id="s1-crop-cross" hidden style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
               <div style="position:absolute;top:50%;left:-12px;width:24px;height:1px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;left:50%;top:-12px;width:1px;height:24px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;top:-5px;left:-5px;width:10px;height:10px;border:1.5px solid rgba(255,255,255,0.9);border-radius:50%"></div>
             </div>
+          </div>
           </div>
           <p style="font-size:0.6rem;color:var(--ink3);margin-bottom:0.4rem">Scegli dalle foto caricate:</p>
           <div id="s1-picker-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px;max-height:160px;overflow-y:auto;border:1px solid var(--rule);border-radius:3px;padding:4px"></div>
@@ -1252,13 +1266,16 @@
 
         <div style="margin-bottom:0.8rem">
           <label style="display:block;margin-bottom:0.4rem">Immagine selezionata</label>
-          <div id="s2-crop-tool" style="position:relative;width:100%;aspect-ratio:4 / 1;background:#111;border:1px solid var(--rule);border-radius:3px;overflow:hidden;cursor:crosshair;margin-bottom:0.4rem;user-select:none">
-            <img id="s2-preview" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:none;pointer-events:none" />
-            <div id="s2-crop-cross" style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
+          <p class="crop-help">Drag the white frame to choose what is shown. White frame: computer (vertical panel). Dashed frame: phone (horizontal panel).</p>
+          <div class="crop-wrap"><div id="s2-crop-tool" class="crop-full">
+            <img id="s2-preview" src="" alt="" style="display:none" onload="updateLayoutSPreview('s2')" />
+            <div class="crop-frame crop-desk" id="s2-frame-desk"></div><div class="crop-frame crop-phone" id="s2-frame-phone"></div>
+            <div id="s2-crop-cross" hidden style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
               <div style="position:absolute;top:50%;left:-12px;width:24px;height:1px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;left:50%;top:-12px;width:1px;height:24px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;top:-5px;left:-5px;width:10px;height:10px;border:1.5px solid rgba(255,255,255,0.9);border-radius:50%"></div>
             </div>
+          </div>
           </div>
           <p style="font-size:0.6rem;color:var(--ink3);margin-bottom:0.4rem">Scegli dalle foto caricate:</p>
           <div id="s2-picker-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px;max-height:160px;overflow-y:auto;border:1px solid var(--rule);border-radius:3px;padding:4px"></div>
@@ -1286,13 +1303,16 @@
 
         <div style="margin-bottom:0.8rem">
           <label style="display:block;margin-bottom:0.4rem">Immagine selezionata</label>
-          <div id="s3-crop-tool" style="position:relative;width:100%;aspect-ratio:4 / 1;background:#111;border:1px solid var(--rule);border-radius:3px;overflow:hidden;cursor:crosshair;margin-bottom:0.4rem;user-select:none">
-            <img id="s3-preview" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:none;pointer-events:none" />
-            <div id="s3-crop-cross" style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
+          <p class="crop-help">Drag the white frame to choose what is shown. White frame: computer (vertical panel). Dashed frame: phone (horizontal panel).</p>
+          <div class="crop-wrap"><div id="s3-crop-tool" class="crop-full">
+            <img id="s3-preview" src="" alt="" style="display:none" onload="updateLayoutSPreview('s3')" />
+            <div class="crop-frame crop-desk" id="s3-frame-desk"></div><div class="crop-frame crop-phone" id="s3-frame-phone"></div>
+            <div id="s3-crop-cross" hidden style="position:absolute;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:38%">
               <div style="position:absolute;top:50%;left:-12px;width:24px;height:1px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;left:50%;top:-12px;width:1px;height:24px;background:rgba(255,255,255,0.9)"></div>
               <div style="position:absolute;top:-5px;left:-5px;width:10px;height:10px;border:1.5px solid rgba(255,255,255,0.9);border-radius:50%"></div>
             </div>
+          </div>
           </div>
           <p style="font-size:0.6rem;color:var(--ink3);margin-bottom:0.4rem">Scegli dalle foto caricate:</p>
           <div id="s3-picker-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px;max-height:160px;overflow-y:auto;border:1px solid var(--rule);border-radius:3px;padding:4px"></div>
@@ -3045,11 +3065,19 @@
       } catch(e) { alert('Save error: '+e.message); }
     }
 
+    /* Frame proportions of the homepage panels: on a computer each panel is a
+       tall rectangle (about 0.61 wide : 1 high at 1440px); on a phone 3:2. */
+    const PANEL_RATIO = { desk: 0.61, phone: 3 / 2 };
+    /* Where a cover-cropped frame of ratio F sits on an image of ratio R, for
+       object-position x%/y% (same rule the browser uses on the site). */
+    function frameBox(R, F, x, y) {
+      if (R > F) { const w = F / R; return { l: (1 - w) * x / 100, t: 0, w, h: 1 }; }
+      const h = R / F; return { l: 0, t: (1 - h) * y / 100, w: 1, h };
+    }
     function updateLayoutSPreview(prefix, nextX, nextY) {
       const preview = document.getElementById(prefix + '-preview');
       const posX = document.getElementById(prefix + '-pos-x');
       const posY = document.getElementById(prefix + '-pos-y');
-      const cross = document.getElementById(prefix + '-crop-cross');
       const valX = document.getElementById('v-' + prefix + '-x');
       const valY = document.getElementById('v-' + prefix + '-y');
       if (posX && nextX !== undefined) posX.value = Math.round(nextX);
@@ -3058,32 +3086,51 @@
       const y = parseInt(posY?.value ?? 38);
       if (valX) valX.textContent = x;
       if (valY) valY.textContent = y;
-      if (preview) {
-        preview.style.display = preview.src ? 'block' : 'none';
-        preview.style.objectPosition = `${x}% ${y}%`;
-      }
-      if (cross) {
-        cross.style.left = x + '%';
-        cross.style.top = y + '%';
-      }
+      if (!preview) return;
+      preview.style.display = preview.getAttribute('src') ? 'block' : 'none';
+      const R = preview.naturalWidth && preview.naturalHeight ? preview.naturalWidth / preview.naturalHeight : 0;
+      [['desk', PANEL_RATIO.desk], ['phone', PANEL_RATIO.phone]].forEach(([k, F]) => {
+        const fr = document.getElementById(prefix + '-frame-' + k);
+        if (!fr) return;
+        if (!R || preview.style.display === 'none') { fr.style.display = 'none'; return; }
+        const b = frameBox(R, F, x, y);
+        Object.assign(fr.style, { display: 'block', left: b.l * 100 + '%', top: b.t * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' });
+        if (k === 'desk') {           /* show the visible part at full brightness */
+          fr.style.backgroundImage = 'url("' + preview.currentSrc + '")';
+          fr.style.backgroundSize = (100 / b.w) + '% ' + (100 / b.h) + '%';
+          fr.style.backgroundPosition = x + '% ' + y + '%';
+        }
+      });
     }
 
+    /* Drag anywhere on the photo: the computer frame follows the pointer */
     function bindLayoutSCropDrag(prefix) {
       const tool = document.getElementById(prefix + '-crop-tool');
       if (!tool || tool.dataset.bound === '1') return;
       tool.dataset.bound = '1';
       let dragging = false;
       const apply = (e) => {
-        const p = getCropPointForTool(tool, e);
-        updateLayoutSPreview(prefix, p.x, p.y);
+        const img = document.getElementById(prefix + '-preview');
+        if (!img || !img.naturalWidth) return;
+        const rect = img.getBoundingClientRect();
+        const cx = ((e.touches ? e.touches[0].clientX : e.clientX) - rect.left) / rect.width;
+        const cy = ((e.touches ? e.touches[0].clientY : e.clientY) - rect.top) / rect.height;
+        const R = img.naturalWidth / img.naturalHeight;
+        let x = parseInt(document.getElementById(prefix + '-pos-x').value), y = parseInt(document.getElementById(prefix + '-pos-y').value);
+        const clamp = v => Math.max(0, Math.min(100, v));
+        /* each axis is set by a frame that is cropped along it (computer first) */
+        const wideF = [PANEL_RATIO.desk, PANEL_RATIO.phone].find(F => R > F + 0.001);
+        const tallF = [PANEL_RATIO.desk, PANEL_RATIO.phone].find(F => R < F - 0.001);
+        if (wideF) { const w = wideF / R; x = clamp((cx - w / 2) / (1 - w) * 100); }
+        if (tallF) { const h = R / tallF; y = clamp((cy - h / 2) / (1 - h) * 100); }
+        updateLayoutSPreview(prefix, x, y);
       };
       tool.addEventListener('mousedown', e => { dragging = true; apply(e); });
-      tool.addEventListener('mousemove', e => { if (dragging) apply(e); });
-      tool.addEventListener('mouseup', () => dragging = false);
-      tool.addEventListener('mouseleave', () => dragging = false);
+      window.addEventListener('mousemove', e => { if (dragging) apply(e); });
       window.addEventListener('mouseup', () => dragging = false);
-      tool.addEventListener('touchstart', e => { e.preventDefault(); apply(e); }, { passive: false });
+      tool.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; apply(e); }, { passive: false });
       tool.addEventListener('touchmove', e => { e.preventDefault(); apply(e); }, { passive: false });
+      window.addEventListener('touchend', () => dragging = false);
     }
 
     async function uploadS1(file) {
