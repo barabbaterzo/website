@@ -184,7 +184,7 @@ a:hover { color: #000; }
   .tp-shot { aspect-ratio: 3 / 2; min-height: 0; }
   .tp-home-foot { order: 3; padding-bottom: 8px; }
   .tp-home-foot img { height: 20px; }
-  .tp-pubs { margin-top: 72px; }
+  .tp-pubs { margin-top: 48px; }
   .tp-pub { grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; }
   .tp-pub-venue { grid-column: 2; }
   .tp-intro { padding-bottom: 36px; }
@@ -214,7 +214,7 @@ a:hover { color: #000; }
   .tp-home-foot img { height: 19px; }
   .tp-col-text { gap: 28px; padding-right: 0; }
   .tp-prose { font-size: 15.5px; line-height: 1.6; gap: 12px; max-width: none; }
-  .tp-pubs { margin-top: 72px; }
+  .tp-pubs { margin-top: 48px; }
   .tp-pubs-head { padding-bottom: 10px; }
   .tp-pub { grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1fr); gap: 4px 32px; padding: 13px 0; }
   .tp-pub-year { font-size: 11px; }
