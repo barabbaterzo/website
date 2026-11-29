@@ -291,6 +291,30 @@ a:hover { color: #000; }
 }
 .tp-shot.tp-hover-invert:focus-visible .tp-photo img { filter: grayscale(1) invert(1); }
 .tp-colour .tp-shot.tp-hover-invert:focus-visible .tp-photo img { filter: invert(1); }
+/* warm toning: like a sepia-toned print */
+@media (hover: hover) {
+  .tp-shot.tp-hover-warm:hover .tp-photo img { filter: grayscale(1) sepia(.55) contrast(1.05); }
+  .tp-colour .tp-shot.tp-hover-warm:hover .tp-photo img { filter: sepia(.55) contrast(1.05); }
+}
+.tp-shot.tp-hover-warm:focus-visible .tp-photo img { filter: grayscale(1) sepia(.55) contrast(1.05); }
+/* red shadows / red lights: a layer in the accent colour over the photo,
+   which stays black and white underneath */
+.tp-shot .tp-photo::after { content: ""; position: absolute; inset: 0; background: var(--accent);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.tp-shot.tp-hover-shadows .tp-photo::after { mix-blend-mode: screen; }
+.tp-shot.tp-hover-lights .tp-photo::after { mix-blend-mode: multiply; }
+@media (hover: hover) {
+  .tp-shot.tp-hover-shadows:hover .tp-photo img,
+  .tp-shot.tp-hover-lights:hover .tp-photo img { filter: grayscale(1); }
+  .tp-colour .tp-shot.tp-hover-shadows:hover .tp-photo img,
+  .tp-colour .tp-shot.tp-hover-lights:hover .tp-photo img { filter: none; }
+  .tp-shot.tp-hover-shadows:hover .tp-photo::after { opacity: .55; }
+  .tp-shot.tp-hover-lights:hover .tp-photo::after { opacity: .9; }
+}
+.tp-shot.tp-hover-shadows:focus-visible .tp-photo img,
+.tp-shot.tp-hover-lights:focus-visible .tp-photo img { filter: grayscale(1); }
+.tp-shot.tp-hover-shadows:focus-visible .tp-photo::after { opacity: .55; }
+.tp-shot.tp-hover-lights:focus-visible .tp-photo::after { opacity: .9; }
 
 /* ── Accent colour (set in the admin; default vermilion) ── */
 .tp-shot-cap { color: var(--accent); }
