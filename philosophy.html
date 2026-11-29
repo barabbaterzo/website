@@ -73,11 +73,6 @@
         </div>
         </div>
       </section>
-
-      <section class="tp-pubs tp-talks" id="talksSection" aria-labelledby="talks-h" hidden>
-        <div class="tp-pubs-title"><h2 id="talks-h" class="tp-display tp-section-title">Talks</h2></div>
-        <ol class="tp-publist" id="talkList"></ol>
-      </section>
     </main>
 
     <footer class="tp-footer tp-grid">
@@ -111,13 +106,6 @@
         (pdf ? '<div class="tp-pub-links tp-label"><a href="' + TP.esc(pdf) + '">PDF</a></div>' : '') +
         '</li>';
     }
-    function talkItem(t) {
-      const tag = { invited: 'Invited', keynote: 'Keynote' }[t.talkType];
-      return '<li class="tp-pub">' +
-        '<div class="tp-pub-title">' + TP.esc(t.title) + (t.upcoming ? '<span class="tp-tag">Upcoming</span>' : '') + (tag ? '<span class="tp-tag">' + tag + '</span>' : '') + '</div>' +
-        '<div class="tp-pub-cite">' + (t.venue ? '<span class="tp-journal">' + TP.esc(t.venue) + '</span>' : '') +
-        (t.year ? '<span class="tp-journal-details"> (' + TP.esc(t.year) + ')</span>' : '') + '</div></li>';
-    }
 
     (async () => {
       try {
@@ -145,15 +133,6 @@
         }
       } catch (e) { console.warn('Publications could not be loaded', e); }
 
-      try {
-        const talks = await TP.get('talk', { order: '-fields.year' });
-        const ts = document.getElementById('talksSection');
-        if (talks && talks.length) {
-          talks.sort((a, b) => (b.upcoming ? 1 : 0) - (a.upcoming ? 1 : 0) || (b.year || 0) - (a.year || 0) || (a.order || 0) - (b.order || 0));
-          document.getElementById('talkList').innerHTML = talks.map(talkItem).join('');
-          ts.hidden = false;
-        } else ts.hidden = true;
-      } catch (e) { console.warn('Talks could not be loaded', e); }
     })();
   </script>
 </body>
