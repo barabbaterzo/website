@@ -277,6 +277,37 @@ const CF = (() => {
     return updated;
   }
 
+  /* Change only some fields of an entry, keeping all the others, then publish.
+     changes: { field: value }; an empty value ('' / null) removes that field. */
+  async function patchEntry(id, changes) {
+    const existing = await mgmt('GET', `/entries/${id}`);
+    const fields = existing.fields || {};
+    Object.entries(changes).forEach(([k, v]) => {
+      if (v === '' || v === null || v === undefined) delete fields[k];
+      else fields[k] = { 'en-US': v };
+    });
+    const c = cfg();
+    const r = await fetch(
+      `https://api.contentful.com/spaces/${c.spaceId}/environments/master/entries/${id}`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${c.mgmtToken}`,
+          'Content-Type': 'application/vnd.contentful.management.v1+json',
+          'X-Contentful-Version': existing.sys.version
+        },
+        body: JSON.stringify({ fields })
+      }
+    );
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.message || 'Update failed');
+    }
+    const updated = await r.json();
+    await publishEntry(id, updated.sys.version);
+    return updated;
+  }
+
   async function deleteEntry(id) {
     const e = await mgmt('GET', `/entries/${id}`);
     if (e.sys.publishedVersion) await mgmt('DELETE', `/entries/${id}/published`);
@@ -553,5 +584,5 @@ const CF = (() => {
     return results;
   }
 
-  return { cfg, saveCfg, hasReadAccess, hasWriteAccess, isConnected, get, getFresh, dims, img, mgmt, publishEntry, uploadAsset, createEntry, updateEntry, deleteEntry, createContentTypes };
+  return { cfg, saveCfg, hasReadAccess, hasWriteAccess, isConnected, get, getFresh, dims, img, mgmt, publishEntry, uploadAsset, createEntry, updateEntry, patchEntry, deleteEntry, createContentTypes };
 })();

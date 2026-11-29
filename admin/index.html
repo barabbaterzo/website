@@ -165,6 +165,13 @@
       justify-content: center; line-height: 1;
     }
     .photo-card:hover .card-del { display: flex; }
+    .photo-card .card-edit {
+      position: absolute; top: 0.3rem; left: 0.3rem; background: rgba(0,0,0,0.6);
+      border: none; color: #fff; height: 20px; padding: 0 0.5rem; border-radius: 10px;
+      cursor: pointer; font-size: 0.5rem; letter-spacing: 0.08em; text-transform: uppercase;
+      display: none; align-items: center;
+    }
+    .photo-card:hover .card-edit, .photo-card:focus-within .card-edit { display: flex; }
 
     .list-empty { padding: 2rem; text-align: center; color: var(--ink3);
       font-size: 0.6rem; letter-spacing: 0.1em; border: 1px solid var(--rule);
@@ -1189,7 +1196,7 @@
         </div>
       </div>
       <div class="form-actions">
-        <button class="btn primary" onclick="savePhoto()">Save photo →</button>
+        <button class="btn primary" id="savePhotoBtn" onclick="savePhoto()">Save photo →</button>
         <button class="btn ghost" onclick="photoQueue = []; cancelForm()">Cancel</button>
       </div>
     </div>
@@ -1442,6 +1449,7 @@
 
     /* ── State ── */
     let pendingFile  = null;
+    let editingPhoto = null; /* photo being edited (no new file) */
     let pendingUrl   = null; /* object URL for preview */
     let photos       = [];   /* loaded from Contentful */
     let seriesNames  = new Set();
@@ -1569,6 +1577,8 @@
     }
 
     function showMetaForm(file) {
+      editingPhoto = null;
+      document.getElementById('savePhotoBtn').textContent = 'Save photo →';
       if (pendingUrl) URL.revokeObjectURL(pendingUrl);
       pendingFile = file;
       pendingUrl = URL.createObjectURL(file);
@@ -1594,14 +1604,69 @@
       document.getElementById('fTitle').focus();
     }
 
+    /* Edit an uploaded photo: same form, filled in, without a new file */
+    function editPhoto(id) {
+      const photo = photos.find(p => p._id === id);
+      if (!photo) return;
+      if (!CF.hasWriteAccess()) { alert('Connect Contentful first (Setup tab).'); return; }
+      photoQueue = []; pendingFile = null;
+      editingPhoto = photo;
+      document.getElementById('previewImg').src = CF.img(photo.image, 500);
+      document.getElementById('previewFilename').textContent = 'Editing: ' + (photo.title || '');
+      document.getElementById('fTitle').value    = photo.title || '';
+      document.getElementById('fYear').value     = photo.year || '';
+      document.getElementById('fLocation').value = photo.location || '';
+      document.getElementById('fSeries').value   = photo.series || '';
+      document.getElementById('fCaption').value  = photo.caption || '';
+      const dl = document.getElementById('seriesList');
+      dl.innerHTML = '';
+      seriesNames.forEach(s => { const o = document.createElement('option'); o.value = s; dl.appendChild(o); });
+      document.getElementById('savePhotoBtn').textContent = 'Save changes →';
+      const form = document.getElementById('metaForm');
+      form.classList.add('visible');
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('fTitle').focus();
+    }
+
+    async function saveEdit() {
+      const photo = editingPhoto;
+      const changes = {
+        title:    document.getElementById('fTitle').value.trim() || photo.title || 'Untitled',
+        series:   document.getElementById('fSeries').value.trim(),
+        year:     parseInt(document.getElementById('fYear').value) || null,
+        location: document.getElementById('fLocation').value.trim(),
+        caption:  document.getElementById('fCaption').value.trim()
+      };
+      const ind = document.getElementById('uploadingIndicator');
+      document.getElementById('uploadingText').textContent = 'Saving changes…';
+      ind.classList.add('visible');
+      try {
+        await CF.patchEntry(photo._id, changes);
+        if (changes.series) seriesNames.add(changes.series);
+        cancelForm();
+        await loadPhotos();
+      } catch (e) {
+        alert('Error saving changes: ' + e.message);
+      } finally {
+        ind.classList.remove('visible');
+      }
+    }
+
     function cancelForm() {
       pendingFile = null;
+      if (editingPhoto) {
+        editingPhoto = null;
+        document.getElementById('savePhotoBtn').textContent = 'Save photo →';
+        document.getElementById('metaForm').classList.remove('visible');
+        return;
+      }
       if (nextQueuedPhoto()) return;
       document.getElementById('metaForm').classList.remove('visible');
       fileInput.value = '';
     }
 
     async function savePhoto() {
+      if (editingPhoto) return saveEdit();
       if (!pendingFile) return;
 
       const title    = document.getElementById('fTitle').value.trim() || pendingFile.name;
@@ -1711,15 +1776,17 @@
       list.forEach(photo => {
         const card = document.createElement('div');
         card.className = 'photo-card';
-        const sub = [photo.series, photo.year].filter(Boolean).join(' · ');
+        const sub = [photo.series, photo.location, photo.year].filter(Boolean).join(' · ');
         card.innerHTML = `
           <img src="${CF.img(photo.image, 500)}" alt="${photo.title || ''}" loading="lazy" />
           <div class="card-info">
             <p>${photo.title || ''}</p>
             <p>${sub}</p>
           </div>
+          <button class="card-edit" title="Edit" onclick="event.stopPropagation(); editPhoto('${photo._id}')">Edit</button>
           <button class="card-del" title="Delete" onclick="deletePhoto('${photo._id}', event)">×</button>
         `;
+        if (photo._id) card.addEventListener('click', () => editPhoto(photo._id));
         grid.appendChild(card);
       });
     }
