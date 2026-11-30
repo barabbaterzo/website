@@ -50,7 +50,7 @@ export default {
     if (url.pathname === '/admin/api/analytics')
       return analytics(request, env, url);
 
-    if (url.pathname === '/api/click' && request.method === 'POST')
+    if ((url.pathname === '/api/n' || url.pathname === '/api/click') && request.method === 'POST')
       return click(request, env, url);
 
     return env.ASSETS.fetch(request);

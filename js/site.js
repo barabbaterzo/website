@@ -166,8 +166,6 @@ document.addEventListener('click', e => {
   if (!external && !/^mailto:/i.test(href) && !/\.pdf($|\?)/i.test(href)) return;
   const label = (a.querySelector('.tp-link-label') || a).textContent;
   const body = JSON.stringify({ page: location.pathname, href, label });
-  try {
-    if (navigator.sendBeacon) navigator.sendBeacon('/api/click', new Blob([body], { type: 'text/plain' }));
-    else fetch('/api/click', { method: 'POST', body, keepalive: true });
-  } catch (_) {}
+  /* a plain same-site request (beacons are often blocked by privacy add-ons) */
+  try { fetch('/api/n', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); } catch (_) {}
 }, { capture: true });
