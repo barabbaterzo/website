@@ -5,6 +5,36 @@
      (CF_ANALYTICS_TOKEN). Only on the real domain, where /admin is behind
      Cloudflare Access (email code). */
 const SITE_HOSTS = ['tomasopignocchi.com', 'www.tomasopignocchi.com'];
+const ACCESS_TEAM = 'https://fixban.cloudflareaccess.com';
+
+/* ── Cloudflare Access login token (JWT, RS256) ── */
+let accessKeys = null, accessKeysAt = 0;
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function accessKey(kid, refresh) {
+  if (refresh || !accessKeys || Date.now() - accessKeysAt > 3600000) {
+    const r = await fetch(ACCESS_TEAM + '/cdn-cgi/access/certs');
+    if (!r.ok) return null;
+    accessKeys = (await r.json()).keys || [];
+    accessKeysAt = Date.now();
+  }
+  const jwk = accessKeys.find(k => k.kid === kid);
+  if (!jwk) return refresh ? null : accessKey(kid, true);
+  return crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+}
+async function accessOk(token) {
+  try {
+    if (!token) return false;
+    const [h, p, sig] = token.split('.');
+    const head = JSON.parse(new TextDecoder().decode(b64u(h)));
+    const body = JSON.parse(new TextDecoder().decode(b64u(p)));
+    if (head.alg !== 'RS256' || body.iss !== ACCESS_TEAM) return false;
+    const now = Date.now() / 1000;
+    if (!body.exp || body.exp < now || (body.nbf && body.nbf > now + 60)) return false;
+    const key = await accessKey(head.kid);
+    if (!key) return false;
+    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+  } catch (_) { return false; }
+}
 
 export default {
   async fetch(request, env) {
@@ -31,8 +61,9 @@ function json(data, status = 200) {
 }
 
 async function analytics(request, env, url) {
-  /* only behind Access: real domain + the Access login header */
-  if (!SITE_HOSTS.includes(url.hostname) || !request.headers.get('Cf-Access-Jwt-Assertion'))
+  /* only behind Access: real domain + a login token signed by this account's
+     Access (checked against its public keys, so it cannot be forged) */
+  if (!SITE_HOSTS.includes(url.hostname) || !(await accessOk(request.headers.get('Cf-Access-Jwt-Assertion'))))
     return json({ error: 'Not available here. Open the admin on tomasopignocchi.com.' }, 403);
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID)
     return json({ error: 'The analytics token is not set (CF_ANALYTICS_TOKEN).' }, 500);
