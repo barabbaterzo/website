@@ -1559,7 +1559,9 @@
     /* ── Auth ── */
     /* Auth handled by Cloudflare Zero Trust */
     function logout() {
-      window.location.href = 'https://tomasopignocchi.com/cdn-cgi/access/logout';
+      /* the login cookie belongs to the /admin path, so the logout must go
+         through the Access team domain (it ends the session everywhere) */
+      window.location.href = 'https://fixban.cloudflareaccess.com/cdn-cgi/access/logout';
     }
 
     /* ── State ── */
