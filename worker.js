@@ -22,19 +22,24 @@ async function accessKey(kid, refresh) {
   if (!jwk) return refresh ? null : accessKey(kid, true);
   return crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
 }
-async function accessOk(token) {
+/* returns '' when the token is valid, otherwise a short reason (shown in the
+   admin to help fix a problem; it reveals nothing secret) */
+async function accessCheck(token) {
   try {
-    if (!token) return false;
+    if (!token) return 'no login token';
     const [h, p, sig] = token.split('.');
     const head = JSON.parse(new TextDecoder().decode(b64u(h)));
     const body = JSON.parse(new TextDecoder().decode(b64u(p)));
-    if (head.alg !== 'RS256' || body.iss !== ACCESS_TEAM) return false;
+    if (head.alg !== 'RS256') return 'token type ' + head.alg;
+    if (String(body.iss || '').replace(/\/+$/, '') !== ACCESS_TEAM) return 'token issuer ' + body.iss;
     const now = Date.now() / 1000;
-    if (!body.exp || body.exp < now || (body.nbf && body.nbf > now + 60)) return false;
+    if (!body.exp || body.exp < now) return 'login expired';
+    if (body.nbf && body.nbf > now + 60) return 'token not yet valid';
     const key = await accessKey(head.kid);
-    if (!key) return false;
-    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
-  } catch (_) { return false; }
+    if (!key) return 'signing key not found';
+    const good = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+    return good ? '' : 'bad signature';
+  } catch (e) { return 'check failed: ' + (e && e.message || e); }
 }
 
 export default {
@@ -67,8 +72,10 @@ function json(data, status = 200) {
 async function analytics(request, env, url) {
   /* only behind Access: real domain + a login token signed by this account's
      Access (checked against its public keys, so it cannot be forged) */
-  if (!SITE_HOSTS.includes(url.hostname) || !(await accessOk(request.headers.get('Cf-Access-Jwt-Assertion'))))
+  if (!SITE_HOSTS.includes(url.hostname))
     return json({ error: 'Not available here. Open the admin on tomasopignocchi.com.' }, 403);
+  const why = await accessCheck(request.headers.get('Cf-Access-Jwt-Assertion'));
+  if (why) return json({ error: 'Not available here (' + why + '). Try logging out of the admin and in again.' }, 403);
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID)
     return json({ error: 'The analytics token is not set (CF_ANALYTICS_TOKEN).' }, 500);
 
