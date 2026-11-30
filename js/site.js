@@ -96,6 +96,11 @@ const TP = (() => {
       const mode = fx[el.dataset.fx];
       ['colour', 'invert', 'warm', 'shadows', 'lights'].forEach(m => el.classList.toggle('tp-hover-' + m, mode === m));
     });
+    /* Philosophy portrait "warm toning → colour": sepia at rest, colour on mouse-over.
+       Kept on <html> (and remembered) so the page opens with it, without a flash. */
+    const warmBio = fx.bio === 'warmcolour';
+    document.documentElement.classList.toggle('tp-fx-bio-warmcolour', warmBio);
+    try { localStorage.setItem('tp_fx_bio', warmBio ? 'warmcolour' : ''); } catch (_) {}
   }
 
   /* Site title in the header brand, current year in the footer */

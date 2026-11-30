@@ -8,7 +8,7 @@
   <link rel="shortcut icon" href="/favicon-48.png" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <title>Admin — Photos</title>
-  <script src="../js/contentful.js?v=20261130c"></script>
+  <script src="../js/contentful.js?v=20261130d"></script>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -410,6 +410,7 @@
             <option value="warm">Black and white → warm toning (sepia print)</option>
             <option value="shadows">Black and white → red shadows (accent colour)</option>
             <option value="lights">Black and white → red lights (accent colour)</option>
+              <option value="warmcolour">Warm toning → colour (sepia at rest, colour on mouse-over)</option>
             </select></div>
           <div class="form-group"><label>Mouse-over effect — Elsewhere photo</label>
             <select id="sc-fx-elsewhere" style="width:100%">
@@ -2454,7 +2455,7 @@
         document.getElementById('sc-bw').checked = !(ss && ss.theme && ss.theme.photosBw === false);
         { const ph = (ss && ss.theme && ss.theme.photoHover) || {};
           const ok = v => ['colour', 'invert', 'warm', 'shadows', 'lights'].includes(v) ? v : '';
-          document.getElementById('sc-fx-bio').value = ok(ph.bio);
+          document.getElementById('sc-fx-bio').value = ph.bio === 'warmcolour' ? 'warmcolour' : ok(ph.bio);
           document.getElementById('sc-fx-elsewhere').value = ok(ph.elsewhere); }
         if (sc.nameplateSubtitle) document.getElementById('sc-subtitle').value = sc.nameplateSubtitle;
         if (sc.bioText)           document.getElementById('sc-bio').value = sc.bioText;

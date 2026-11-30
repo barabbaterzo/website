@@ -443,3 +443,9 @@ a:hover { color: #000; }
   .tp-photo.tp-hover-shadows:hover::after { opacity: .55; }
   .tp-photo.tp-hover-lights:hover::after { opacity: .9; }
 }
+/* Philosophy portrait, "warm toning → colour" (admin): sepia at rest, the
+   original colours under the mouse. Placed last so it wins over black and white. */
+.tp-fx-bio-warmcolour .tp-photo[data-fx="bio"] img { filter: grayscale(1) sepia(.55) contrast(1.05); }
+@media (hover: hover) {
+  .tp-fx-bio-warmcolour .tp-photo[data-fx="bio"]:hover img { filter: none; }
+}
