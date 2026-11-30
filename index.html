@@ -24,7 +24,7 @@
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://images.ctfassets.net" crossorigin />
   <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/site.css?v=20261130e" />
+  <link rel="stylesheet" href="/css/site.css?v=20261130f" />
   <script>document.documentElement.classList.add('tp-js');try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
 </head>
 <body>
@@ -47,7 +47,7 @@
     </nav>
   </main>
 
-  <script src="/js/site.js?v=20261130e"></script>
+  <script src="/js/site.js?v=20261130f"></script>
   <script>
     /* Desktop: the name fills exactly the width of the three photos below it */
     const FIT_TITLE = true; /* desktop: the name spans exactly the width of the three photos */
@@ -88,6 +88,11 @@
           if (words.length > 1) { h.append(document.createElement('br')); h.append(words.slice(1).join(' ')); }
           fitTitle();
         }
+        /* captions: alignment and letters chosen in the admin */
+        const capStyle = (ss.theme && ss.theme.captions) || {};
+        const shots = document.querySelector('.tp-shots');
+        shots.classList.toggle('tp-cap-center', capStyle.align === 'center');
+        shots.classList.toggle('tp-cap-upper', capStyle.case === 'upper');
         /* the three photos (black and white via CSS) with their crop point and caption */
         [1, 2, 3].forEach(n => {
           const url = ss['banner' + n + 'Url'];

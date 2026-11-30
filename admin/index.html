@@ -8,7 +8,7 @@
   <link rel="shortcut icon" href="/favicon-48.png" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <title>Admin — Photos</title>
-  <script src="../js/contentful.js?v=20261130e"></script>
+  <script src="../js/contentful.js?v=20261130f"></script>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1379,6 +1379,22 @@
         </div>
       </div><!-- /hidden: no effect with the new design -->
         <div class="form-group"><label>Caption on the photo</label><input type="text" id="s3-text" value="Elsewhere" /></div>
+      </div>
+
+      <div style="background:white;border:1px solid var(--rule);border-radius:4px;padding:1.4rem;margin-top:1rem">
+        <p style="font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem">Captions on the three photos</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group"><label>Alignment</label>
+            <select id="s-cap-align" style="width:100%">
+              <option value="left">Left</option>
+              <option value="center">Centred</option>
+            </select></div>
+          <div class="form-group"><label>Letters</label>
+            <select id="s-cap-case" style="width:100%">
+              <option value="lower">lowercase</option>
+              <option value="upper">UPPERCASE</option>
+            </select></div>
+        </div>
       </div>
 
       <div style="margin-top:1rem">
@@ -3113,7 +3129,9 @@
         fields.theme = currentTheme = { ...baseTheme, bannerHover: {
           1: document.getElementById('s1-hover')?.value || 'colour',
           2: document.getElementById('s2-hover')?.value || 'colour',
-          3: document.getElementById('s3-hover')?.value || 'colour' } };
+          3: document.getElementById('s3-hover')?.value || 'colour' },
+          captions: { align: document.getElementById('s-cap-align')?.value === 'center' ? 'center' : 'left',
+                      case: document.getElementById('s-cap-case')?.value === 'upper' ? 'upper' : 'lower' } };
         await upsertMainEntry('siteSettings', { key: 'main', ...fields });
 
         /* Make Layout S go live immediately on the homepage */
@@ -3240,6 +3258,9 @@
         if (!ss||!ss.length) return;
         const s = ss.find(item => item && item.key === 'main') || ss[0];
         const hov = (s.theme && s.theme.bannerHover) || {};
+        { const cap = (s.theme && s.theme.captions) || {};
+          document.getElementById('s-cap-align').value = cap.align === 'center' ? 'center' : 'left';
+          document.getElementById('s-cap-case').value = cap.case === 'upper' ? 'upper' : 'lower'; }
         [1, 2, 3].forEach(n => { const el = document.getElementById('s' + n + '-hover'); if (el) el.value = ['invert', 'warm', 'shadows', 'lights'].includes(hov[n]) ? hov[n] : 'colour'; });
         const set=(id,v)=>{const el=document.getElementById(id);if(el&&v!=null)el.value=v;};
         const setN=(id,vid,v)=>{set(id,v);const l=document.getElementById(vid);if(l&&v!=null)l.textContent=v;};
