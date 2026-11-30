@@ -5,7 +5,9 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    /* these paths go to worker.js first (otherwise a missing file gets the 404 page) */
+    "run_worker_first": ["/admin/api/*", "/api/*", "/contact", "/contact/", "/contact.html"]
   },
   "workers_dev": true,
   /* not secret: the Cloudflare account that holds the Web Analytics data */
