@@ -317,10 +317,14 @@ a:hover { color: #000; }
 .tp-shot.tp-hover-lights:focus-visible .tp-photo::after { opacity: .9; }
 
 /* ── Accent colour (set in the admin; default vermilion) ── */
-.tp-shot-cap { color: var(--accent); }
-/* homepage captions: small black label, as on the old site */
-.tp-shot-cap { left: 16px; bottom: 16px; background: #000; padding: 6px 11px 7px; line-height: 1; font-size: 19px; text-shadow: none; }
-@media (min-width: 821px) { .tp-shot-cap { font-size: 21px; padding: 7px 12px 8px; } }
+/* homepage captions: white, in the font of the name, on a soft dark shade at
+   the bottom of the photo (readable on light and dark photos alike) */
+.tp-shot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+  background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0)); z-index: 1; pointer-events: none; }
+.tp-shot-cap { z-index: 2; left: 18px; bottom: 16px; padding: 0; background: none; color: #fff;
+  font-family: var(--font-display); font-weight: 300; font-size: 28px; line-height: 1; letter-spacing: .01em; text-shadow: none; }
+.tp-shot:hover .tp-shot-cap, .tp-shot:focus-visible .tp-shot-cap { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media (min-width: 821px) { .tp-shot-cap { left: 20px; bottom: 18px; font-size: 34px; } }
 .tp-nav a[aria-current] { color: var(--accent); text-decoration-color: var(--accent); }
 .tp-tag { border-color: var(--accent); color: var(--accent); }
 .tp-pubs-head a.tp-label { color: var(--accent); }
