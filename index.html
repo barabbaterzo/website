@@ -24,8 +24,10 @@
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://images.ctfassets.net" crossorigin />
   <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/site.css?v=20261130j" />
+  <link rel="stylesheet" href="/css/site.css?v=20261130k" />
   <script>document.documentElement.classList.add('tp-js');try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
+  <script>/* show the photo chosen in the admin straight away (remembered from the last visit), not the one written in this file */
+  window.tpImg=function(id){var e=document.getElementById(id);if(!e)return;try{var c=JSON.parse(localStorage.getItem('tp_img_'+id)||'null');if(c&&/^https:\/\/images\.ctfassets\.net\//.test(c.u)){e.src=c.u+(c.u.indexOf('?')<0?'?':'&')+'w=1400&fm=webp&q=80';if(c.p)e.style.objectPosition=c.p;return}}catch(x){}setTimeout(function(){if(!e.getAttribute('src')){e.onload=function(){e.classList.add('is-loaded')};e.src=e.getAttribute('data-fallback')}},2500)};</script>
 </head>
 <body>
   <main class="tp-home tp-home-tri">
@@ -33,21 +35,22 @@
 
     <nav class="tp-shots" aria-label="Sections">
       <a class="tp-shot" href="philosophy.html">
-        <span class="tp-photo tp-bw"><img id="shot1" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:53% 56%" /></span>
+        <span class="tp-photo tp-bw"><img id="shot1" alt="" data-fallback="https://images.ctfassets.net/fejt7dmbrv9e/bKeES2F76vQkYBUkbzndz/c14dd4527fee4287de3301ff643c1797/DSC04046.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:53% 56%" /><script>tpImg('shot1')</script></span>
         <span class="tp-shot-cap" id="cap1">Philosophy</span>
       </a>
       <a class="tp-shot" href="photography.html">
-        <span class="tp-photo tp-bw"><img id="shot2" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/7UtnYvsieJoqoPLxRVAiV/09d1995ed82e2434e66355a259245a02/DSC04233.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:46% 47%" /></span>
+        <span class="tp-photo tp-bw"><img id="shot2" alt="" data-fallback="https://images.ctfassets.net/fejt7dmbrv9e/7UtnYvsieJoqoPLxRVAiV/09d1995ed82e2434e66355a259245a02/DSC04233.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:46% 47%" /><script>tpImg('shot2')</script></span>
         <span class="tp-shot-cap" id="cap2">Photography</span>
       </a>
       <a class="tp-shot" href="elsewhere.html">
-        <span class="tp-photo tp-bw"><img id="shot3" alt="" src="https://images.ctfassets.net/fejt7dmbrv9e/01xeZhI4ilsEIxEAsNvsev/015a14c11c296b03b713f8cd3fce958d/DSC05976.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:42% 63%" /></span>
+        <span class="tp-photo tp-bw"><img id="shot3" alt="" data-fallback="https://images.ctfassets.net/fejt7dmbrv9e/01xeZhI4ilsEIxEAsNvsev/015a14c11c296b03b713f8cd3fce958d/DSC05976.webp?w=1400&amp;fm=webp&amp;q=80" style="object-position:42% 63%" /><script>tpImg('shot3')</script></span>
         <span class="tp-shot-cap" id="cap3">Elsewhere</span>
       </a>
     </nav>
+    <script>try{var k=JSON.parse(localStorage.getItem('tp_caps')||'null');if(k){var n=document.querySelector('.tp-shots');if(k.c)n.classList.add('tp-cap-center');if(k.u)n.classList.add('tp-cap-upper');(k.t||[]).forEach(function(t,i){var c=document.getElementById('cap'+(i+1));if(t&&c)c.textContent=t})}}catch(e){}</script>
   </main>
 
-  <script src="/js/site.js?v=20261130j"></script>
+  <script src="/js/site.js?v=20261130k"></script>
   <script>
     /* Desktop: the name fills exactly the width of the three photos below it */
     const FIT_TITLE = true; /* desktop: the name spans exactly the width of the three photos */
@@ -93,6 +96,8 @@
         const shots = document.querySelector('.tp-shots');
         shots.classList.toggle('tp-cap-center', capStyle.align === 'center');
         shots.classList.toggle('tp-cap-upper', capStyle.case === 'upper');
+        try { localStorage.setItem('tp_caps', JSON.stringify({ c: capStyle.align === 'center', u: capStyle.case === 'upper',
+          t: [1, 2, 3].map(n => String(ss['label' + n + 'Text'] || '').trim()) })); } catch (_) {}
         /* the three photos (black and white via CSS) with their crop point and caption */
         [1, 2, 3].forEach(n => {
           const url = ss['banner' + n + 'Url'];

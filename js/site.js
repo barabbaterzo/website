@@ -63,6 +63,8 @@ const TP = (() => {
     }
     if (x != null || y != null) el.style.objectPosition = `${x != null ? x : 50}% ${y != null ? y : 50}%`;
     if (el.complete && el.naturalWidth) el.classList.add('is-loaded');
+    /* remember it, so the next visit shows this photo at once (see tpImg in the page) */
+    if (el.id) { try { localStorage.setItem('tp_img_' + el.id, JSON.stringify({ u: url, p: el.style.objectPosition || '' })); } catch (_) {} }
   }
 
   function esc(s) {

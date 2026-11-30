@@ -22,8 +22,10 @@
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/site.css?v=20261130j" />
+  <link rel="stylesheet" href="/css/site.css?v=20261130k" />
   <script>try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour');if(localStorage.getItem('tp_fx_bio')==='warmcolour')d.classList.add('tp-fx-bio-warmcolour')}catch(e){}</script>
+  <script>/* show the photo chosen in the admin straight away (remembered from the last visit), not the one written in this file */
+  window.tpImg=function(id){var e=document.getElementById(id);if(!e)return;try{var c=JSON.parse(localStorage.getItem('tp_img_'+id)||'null');if(c&&/^https:\/\/images\.ctfassets\.net\//.test(c.u)){e.src=c.u+(c.u.indexOf('?')<0?'?':'&')+'w=1400&fm=webp&q=80';if(c.p)e.style.objectPosition=c.p;return}}catch(x){}setTimeout(function(){if(!e.getAttribute('src')){e.onload=function(){e.classList.add('is-loaded')};e.src=e.getAttribute('data-fallback')}},2500)};</script>
 </head>
 <body>
   <div class="tp-page">
@@ -41,7 +43,7 @@
     <main>
       <div class="tp-grid tp-grid-portrait">
         <div>
-          <div data-fx="bio" class="tp-photo tp-bw tp-portrait"><img id="portrait" alt="Portrait of Tomaso Pignocchi" src="https://images.ctfassets.net/fejt7dmbrv9e/jyCPFKBxvfGjI0JlSZvJR/50d83a4917a4021114836ff13758e07d/1773235849198.jpg?w=900&amp;fm=webp&amp;q=82" /></div>
+          <div data-fx="bio" class="tp-photo tp-bw tp-portrait"><img id="portrait" alt="Portrait of Tomaso Pignocchi" data-fallback="https://images.ctfassets.net/fejt7dmbrv9e/jyCPFKBxvfGjI0JlSZvJR/50d83a4917a4021114836ff13758e07d/1773235849198.jpg?w=900&amp;fm=webp&amp;q=82" /><script>tpImg('portrait')</script></div>
         </div>
         <div class="tp-col-text">
           <div class="tp-prose" id="bio">
@@ -82,7 +84,7 @@
     </footer>
   </div>
 
-  <script src="/js/site.js?v=20261130j"></script>
+  <script src="/js/site.js?v=20261130k"></script>
   <script>
     /* Each publication: title, then journal (highlighted) with volume, pages and year,
        then the abstract and the PDF link when there are any */
