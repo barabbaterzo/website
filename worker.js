@@ -1,5 +1,11 @@
-/* The site is static (served from ASSETS). The contact form was removed:
-   the old contact page and API now point to the email under the bio. */
+/* The site is static (served from ASSETS). The worker only handles:
+   - old contact page/API (removed): redirect / gone
+   - /admin/api/analytics: visit statistics for the admin "Visits" tab, read
+     from Cloudflare Web Analytics with a read-only token kept as a secret
+     (CF_ANALYTICS_TOKEN). Only on the real domain, where /admin is behind
+     Cloudflare Access (email code). */
+const SITE_HOSTS = ['tomasopignocchi.com', 'www.tomasopignocchi.com'];
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -10,6 +16,70 @@ export default {
     if (url.pathname === '/api/contact')
       return new Response('Gone', { status: 410 });
 
+    if (url.pathname === '/admin/api/analytics')
+      return analytics(request, env, url);
+
     return env.ASSETS.fetch(request);
   }
 };
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+async function analytics(request, env, url) {
+  /* only behind Access: real domain + the Access login header */
+  if (!SITE_HOSTS.includes(url.hostname) || !request.headers.get('Cf-Access-Jwt-Assertion'))
+    return json({ error: 'Not available here. Open the admin on tomasopignocchi.com.' }, 403);
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID)
+    return json({ error: 'The analytics token is not set (CF_ANALYTICS_TOKEN).' }, 500);
+
+  const days = Math.min(90, Math.max(1, parseInt(url.searchParams.get('days')) || 30));
+  const to = new Date();
+  const from = new Date(to.getTime() - (days - 1) * 86400000);
+  const d = x => x.toISOString().slice(0, 10);
+  const filter = { date_geq: d(from), date_leq: d(to) };
+
+  const f = `{ date_geq: "${filter.date_geq}", date_leq: "${filter.date_leq}" }`;
+  const q = `query ($acc: String!) {
+    viewer { accounts(filter: { accountTag: $acc }) {
+      total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f}) { count sum { visits } }
+      days: rumPageloadEventsAdaptiveGroups(limit: 100, filter: ${f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
+      pages: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
+      countries: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { countryName } }
+      referers: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { refererHost } }
+      devices: rumPageloadEventsAdaptiveGroups(limit: 10, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { deviceType } }
+    } }
+  }`;
+
+  let r;
+  try {
+    r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.CF_ANALYTICS_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q, variables: { acc: env.CF_ACCOUNT_ID } })
+    });
+  } catch (e) {
+    return json({ error: 'Cloudflare could not be reached.' }, 502);
+  }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok || body.errors) {
+    const msg = (body.errors && body.errors[0] && body.errors[0].message) || ('HTTP ' + r.status);
+    return json({ error: 'Cloudflare: ' + msg }, 502);
+  }
+  const a = (body.data && body.data.viewer && body.data.viewer.accounts && body.data.viewer.accounts[0]) || {};
+  const rows = (list, key) => (list || []).map(x => ({ key: (x.dimensions || {})[key] || '', views: x.count || 0, visits: (x.sum || {}).visits || 0 }));
+  const t = (a.total && a.total[0]) || {};
+  return json({
+    days, from: d(from), to: d(to),
+    totals: { views: t.count || 0, visits: (t.sum || {}).visits || 0 },
+    byDay: rows(a.days, 'date'),
+    pages: rows(a.pages, 'requestPath'),
+    countries: rows(a.countries, 'countryName'),
+    referers: rows(a.referers, 'refererHost'),
+    devices: rows(a.devices, 'deviceType')
+  });
+}

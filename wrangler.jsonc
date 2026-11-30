@@ -7,5 +7,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
-  "workers_dev": true
+  "workers_dev": true,
+  /* not secret: the Cloudflare account that holds the Web Analytics data */
+  "vars": { "CF_ACCOUNT_ID": "f15b913f72a91ebf41322f750cb9b69a" }
 }
