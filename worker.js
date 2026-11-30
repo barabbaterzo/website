@@ -58,9 +58,84 @@ export default {
     if ((url.pathname === '/api/n' || url.pathname === '/api/click') && request.method === 'POST')
       return click(request, env, url);
 
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    return withCurrentPhotos(res, url);
   }
 };
+
+/* ── Current photos written straight into the pages ──
+   The pages contain photos as a fallback; here they are replaced, before the
+   page leaves Cloudflare, by the ones chosen in the admin (read from
+   Contentful, remembered for a minute). So visitors never see an old photo
+   and the fallback is always the latest choice. If Contentful is slow or
+   down, the page is sent as it is. */
+const CF_SPACE = 'fejt7dmbrv9e';
+const CF_DELIVERY = 'tOHgPb2AaW4raBzCEnxzs5QhFMnNdyOGJDF3sTKGAgc'; /* public, read-only */
+let mainCache = { at: 0, ss: null, sc: null };
+
+async function cfMain(type) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 1500);
+  try {
+    const qs = new URLSearchParams({ content_type: type, 'fields.key': 'main', limit: '1' });
+    const r = await fetch('https://cdn.contentful.com/spaces/' + CF_SPACE + '/environments/master/entries?' + qs,
+      { headers: { Authorization: 'Bearer ' + CF_DELIVERY }, signal: ctl.signal });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return (d.items && d.items[0] && d.items[0].fields) || null;
+  } catch (_) { return null; } finally { clearTimeout(t); }
+}
+async function siteMain() {
+  if (mainCache.ss && Date.now() - mainCache.at < 60000) return mainCache;
+  const [ss, sc] = await Promise.all([cfMain('siteSettings'), cfMain('siteContent')]);
+  if (ss) mainCache = { at: Date.now(), ss, sc };
+  return mainCache.ss ? mainCache : null;
+}
+function cfImg(url, w) {
+  if (!/^https:\/\/images\.ctfassets\.net\//.test(url || '')) return '';
+  const u = new URL(url);
+  u.searchParams.set('w', String(w)); u.searchParams.set('fm', 'webp'); u.searchParams.set('q', '80');
+  return u.toString();
+}
+function photoHandler(url, x, y, widths, sizes) {
+  const src = cfImg(url, widths[1]);
+  return { element(el) {
+    if (!src) return;
+    el.setAttribute('src', src);
+    el.setAttribute('data-fallback', src);
+    el.setAttribute('srcset', widths.map(w => cfImg(url, w) + ' ' + w + 'w').join(', '));
+    el.setAttribute('sizes', sizes);
+    el.setAttribute('style', 'object-position:' + (x != null ? x : 50) + '% ' + (y != null ? y : 50) + '%');
+  } };
+}
+async function withCurrentPhotos(res, url) {
+  const ct = res.headers.get('Content-Type') || '';
+  if (res.status !== 200 || !ct.includes('text/html')) return res;
+  const page = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index';
+  if (!['/index', '/philosophy', '/elsewhere'].includes(page)) return res;
+  const m = await siteMain();
+  if (!m) return res;
+  const { ss, sc } = m;
+  const rw = new HTMLRewriter();
+  if (page === '/index') {
+    [1, 2, 3].forEach(n => {
+      rw.on('#shot' + n, photoHandler(ss['banner' + n + 'Url'], ss['banner' + n + 'PosX'], ss['banner' + n + 'PosY'], [800, 1400, 2200], '(max-width: 820px) 100vw, 33vw'));
+      const label = String(ss['label' + n + 'Text'] || '').trim();
+      if (label) rw.on('#cap' + n, { element(el) { el.setInnerContent(label); } });
+    });
+    const cap = (ss.theme && ss.theme.captions) || {};
+    const extra = (cap.align === 'center' ? ' tp-cap-center' : '') + (cap.case === 'upper' ? ' tp-cap-upper' : '');
+    rw.on('.tp-shots', { element(el) { el.setAttribute('class', (el.getAttribute('class') || '') + extra); el.setAttribute('data-live', '1'); } });
+  } else if (page === '/elsewhere') {
+    rw.on('#sidePhoto', photoHandler(ss.banner3Url, ss.banner3PosX, ss.banner3PosY, [800, 1400, 2200], '(max-width: 820px) 100vw, 46vw'));
+  } else if (page === '/philosophy') {
+    rw.on('#portrait', photoHandler(ss.philosophyPortraitUrl, sc && sc.heroPosX, sc && sc.heroPosY != null ? sc.heroPosY : 38, [600, 900, 1400], '(max-width: 820px) 100vw, 46vw'));
+  }
+  const out = rw.transform(res);
+  const h = new Headers(out.headers);
+  h.set('Cache-Control', 'no-cache');
+  return new Response(out.body, { status: out.status, headers: h });
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
