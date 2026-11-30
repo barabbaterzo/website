@@ -6,8 +6,9 @@
     "directory": ".",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    /* these paths go to worker.js first (otherwise a missing file gets the 404 page) */
-    "run_worker_first": ["/admin/api/*", "/api/*", "/contact", "/contact/", "/contact.html"]
+    /* every request goes through worker.js first: it handles a few paths
+       (statistics, old contact links) and hands everything else to the files */
+    "run_worker_first": true
   },
   "workers_dev": true,
   /* not secret: the Cloudflare account that holds the Web Analytics data */
