@@ -1,5 +1,6 @@
 /* The site is static (served from ASSETS). The worker only handles:
    - old contact page/API (removed): redirect / gone
+   - /api/click: anonymous count of clicks on links that leave the site
    - /admin/api/analytics: visit statistics for the admin "Visits" tab, read
      from Cloudflare Web Analytics with a read-only token kept as a secret
      (CF_ANALYTICS_TOKEN). Only on the real domain, where /admin is behind
@@ -48,6 +49,9 @@ export default {
 
     if (url.pathname === '/admin/api/analytics')
       return analytics(request, env, url);
+
+    if (url.pathname === '/api/click' && request.method === 'POST')
+      return click(request, env, url);
 
     return env.ASSETS.fetch(request);
   }
@@ -104,7 +108,18 @@ async function analytics(request, env, url) {
   const a = (body.data && body.data.viewer && body.data.viewer.accounts && body.data.viewer.accounts[0]) || {};
   const rows = (list, key) => (list || []).map(x => ({ key: (x.dimensions || {})[key] || '', views: x.count || 0, visits: (x.sum || {}).visits || 0 }));
   const t = (a.total && a.total[0]) || {};
+  /* link clicks counted by the site itself (D1 database "website-clicks") */
+  let clicks = [];
+  if (env.DB) {
+    try {
+      const res = await env.DB.prepare(
+        'SELECT href, MAX(label) AS label, SUM(n) AS n FROM clicks WHERE day >= ?1 GROUP BY href ORDER BY n DESC LIMIT 25'
+      ).bind(d(from)).all();
+      clicks = (res.results || []).map(r => ({ key: r.href, label: r.label || '', visits: r.n || 0, views: r.n || 0 }));
+    } catch (_) {}
+  }
   return json({
+    clicks,
     days, from: d(from), to: d(to),
     totals: { views: t.count || 0, visits: (t.sum || {}).visits || 0 },
     byDay: rows(a.days, 'date'),
@@ -113,4 +128,38 @@ async function analytics(request, env, url) {
     referers: rows(a.referers, 'refererHost'),
     devices: rows(a.devices, 'deviceType')
   });
+}
+
+/* ── Link clicks: the pages send { page, href, label } when a visitor clicks a
+   link that leaves the site (or a PDF / the email). Anonymous: no IP, no
+   cookie; only the day, the page, the link and its text are stored. ── */
+async function click(request, env, url) {
+  const ok = new Response(null, { status: 204 });
+  if (!env.DB || !SITE_HOSTS.includes(url.hostname)) return ok;
+  /* only from the site's own pages */
+  const from = request.headers.get('Origin') || request.headers.get('Referer') || '';
+  let fromHost = '';
+  try { fromHost = new URL(from).hostname; } catch (_) {}
+  if (!SITE_HOSTS.includes(fromHost)) return ok;
+  let b;
+  try { b = JSON.parse((await request.text()).slice(0, 2000)); } catch (_) { return ok; }
+  let href = String(b.href || '').trim();
+  const page = String(b.page || '/').slice(0, 80).replace(/[^\w\-./]/g, '') || '/';
+  let label = String(b.label || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (/^mailto:/i.test(href)) { href = 'mailto'; label = 'Email'; }      /* never store the address */
+  else {
+    try {
+      const u = new URL(href);
+      if (!/^https?:$/.test(u.protocol)) return ok;
+      href = (u.origin + u.pathname + u.search).slice(0, 400);
+    } catch (_) { return ok; }
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    await env.DB.prepare(
+      'INSERT INTO clicks (day, page, href, label, n) VALUES (?1, ?2, ?3, ?4, 1) ' +
+      'ON CONFLICT (day, page, href) DO UPDATE SET n = n + 1, label = excluded.label'
+    ).bind(day, page, href, label).run();
+  } catch (_) {}
+  return ok;
 }

@@ -12,5 +12,9 @@
   },
   "workers_dev": true,
   /* not secret: the Cloudflare account that holds the Web Analytics data */
-  "vars": { "CF_ACCOUNT_ID": "f15b913f72a91ebf41322f750cb9b69a" }
+  "vars": { "CF_ACCOUNT_ID": "f15b913f72a91ebf41322f750cb9b69a" },
+  /* anonymous count of link clicks (shown in the admin "Visits" tab) */
+  "d1_databases": [
+    { "binding": "DB", "database_name": "website-clicks", "database_id": "e9e0f676-0603-4221-8e27-4b256d78f9eb" }
+  ]
 }

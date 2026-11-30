@@ -155,3 +155,19 @@ const TPmail = (() => {
   EV.forEach(e => addEventListener(e, reveal, { capture: true, passive: true }));
   return { fill };
 })();
+
+/* Anonymous click count for links that leave the site, PDFs and the email
+   (shown only to the owner in the admin). No cookie, nothing personal. */
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  const href = a.href || '';
+  const external = /^https?:/i.test(href) && new URL(href).host !== location.host;
+  if (!external && !/^mailto:/i.test(href) && !/\.pdf($|\?)/i.test(href)) return;
+  const label = (a.querySelector('.tp-link-label') || a).textContent;
+  const body = JSON.stringify({ page: location.pathname, href, label });
+  try {
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/click', new Blob([body], { type: 'text/plain' }));
+    else fetch('/api/click', { method: 'POST', body, keepalive: true });
+  } catch (_) {}
+}, { capture: true });

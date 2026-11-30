@@ -8,7 +8,7 @@
   <link rel="shortcut icon" href="/favicon-48.png" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <title>Admin — Photos</title>
-  <script src="../js/contentful.js?v=20261130h"></script>
+  <script src="../js/contentful.js?v=20261130i"></script>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=New+Computer+Modern:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Cormorant+Garant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Source+Sans+3:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -2485,6 +2485,8 @@
         ? '<ul>' + rows.map(r => '<li><span>' + esc(label(r.key)) + '</span><span>' + n(r.visits) + '</span></li>').join('') + '</ul>'
         : '<p style="color:var(--ink3);font-size:0.75rem;margin:0">No data yet.</p>') + '</div>';
       const pageName = k => { const s = ({ '/': 'Home', '/index.html': 'Home' }[k] || k.replace(/^\//, '').replace(/\.html$/, '') || 'Home'); return s.charAt(0).toUpperCase() + s.slice(1); };
+      const clickName = c => { if (c.key === 'mailto') return 'Email'; let host = ''; try { host = new URL(c.key).hostname.replace(/^www\./, ''); } catch (_) {}
+        const lab = (c.label || '').trim(); return lab && lab.toLowerCase() !== host ? lab + ' — ' + host : (host || c.key); };
       let regionNames = null; try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (_) {}
       const countryName = k => { if (!k) return 'Unknown'; if (/^[A-Z]{2}$/.test(k) && regionNames) { try { return regionNames.of(k) || k; } catch (_) {} } return k; };
       box.innerHTML =
@@ -2498,7 +2500,12 @@
           list('Coming from', data.referers, k => k || 'Direct / unknown') +
           list('Devices', data.devices, k => k ? k[0].toUpperCase() + k.slice(1) : 'Unknown') +
         '</div>' +
-        '<p style="color:var(--ink3);font-size:0.65rem;margin-top:1rem">Numbers are visits (one per person per arrival). Visitors who block trackers are not counted.</p>';
+        '<div class="vis-lists" style="grid-template-columns:1fr;margin-top:1rem">' +
+          '<div class="vis-list"><h4>Links clicked</h4>' + ((data.clicks || []).length
+            ? '<ul>' + data.clicks.map(c => '<li><span title="' + esc(c.key) + '">' + esc(clickName(c)) + '</span><span>' + n(c.visits) + '</span></li>').join('') + '</ul>'
+            : '<p style="color:var(--ink3);font-size:0.75rem;margin:0">No clicks yet.</p>') + '</div>' +
+        '</div>' +
+        '<p style="color:var(--ink3);font-size:0.65rem;margin-top:1rem">Visits are counted by Cloudflare on a sample, so they are approximate. Link clicks are counted by the site (links that leave the site, PDFs, email). Visitors who block trackers are not counted.</p>';
     }
     function switchPanel(panelName) {
       document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
