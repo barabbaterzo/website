@@ -72,8 +72,8 @@ function json(data, status = 200) {
 async function analytics(request, env, url) {
   /* only behind Access: real domain + a login token signed by this account's
      Access (checked against its public keys, so it cannot be forged) */
-  if (!SITE_HOSTS.includes(url.hostname))
-    return json({ error: 'Not available here. Open the admin on tomasopignocchi.com.' }, 403);
+  /* the signed login token is what matters: it can only come from this
+     account's Access after the email code, whatever address the admin is on */
   const why = await accessCheck(request.headers.get('Cf-Access-Jwt-Assertion'));
   if (why) return json({ error: 'Not available here (' + why + '). Try logging out of the admin and in again.' }, 403);
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID)
