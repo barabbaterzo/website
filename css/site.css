@@ -408,6 +408,10 @@ a:hover { color: #000; }
   .tp-home.tp-home-tri { padding-left: 10vw; padding-right: 10vw; } /* wider side margins on the homepage */
   .tp-home-tri .tp-home-foot { grid-column: 3; grid-row: 1; align-self: end; justify-content: flex-end; padding-bottom: 10px; }
   .tp-home-tri .tp-shots { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+  /* the three panels have fixed 2:3 proportions (like a vertical photo), so the
+     framing chosen in the admin is exactly what visitors see on any screen */
+  .tp-home-tri { grid-template-rows: auto auto; align-content: center; }
+  .tp-home-tri .tp-shot { aspect-ratio: 2 / 3; }
 }
 
 /* homepage: on computers the name appears only once it has its final size */
