@@ -46,6 +46,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    /* one address only: www goes to the main domain, and the admin always opens
+       on tomasopignocchi.com, the only address protected by the email-code login */
+    if (url.hostname === 'www.tomasopignocchi.com')
+      return Response.redirect('https://tomasopignocchi.com' + url.pathname + url.search, 301);
+    if (url.hostname !== 'tomasopignocchi.com' && /^\/admin(\/|$)/.test(url.pathname))
+      return Response.redirect('https://tomasopignocchi.com' + url.pathname + url.search, 302);
+
     if (url.pathname === '/contact.html' || url.pathname === '/contact' || url.pathname === '/contact/')
       return Response.redirect(url.origin + '/philosophy.html#contact', 301);
 
