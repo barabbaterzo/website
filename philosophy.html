@@ -118,7 +118,7 @@
       const ps = document.querySelectorAll('#bio p');
       const last = ps[ps.length - 1];
       if (!last || last.querySelector('.tp-contact-sentence')) return;
-      last.insertAdjacentHTML('beforeend', ' <span class="tp-contact-sentence tp-email-pending" id="contact">Feel free to contact me at <span data-email>xxxxxx.xxxxxxxxx@xxxxx.xxx</span>.</span>');
+      last.insertAdjacentHTML('beforeend', '<br /><span class="tp-contact-sentence tp-email-pending" id="contact">Feel free to contact me at <span data-email>xxxxxx.xxxxxxxxx@xxxxx.xxx</span>.</span>');
       TPmail.fill(last);
     }
     addContactSentence();
