@@ -161,6 +161,7 @@ const TPmail = (() => {
 /* Anonymous click count for links that leave the site, PDFs and the email
    (shown only to the owner in the admin). No cookie, nothing personal. */
 document.addEventListener('click', e => {
+  try { if (localStorage.getItem('tp_owner') === '1') return; } catch (_) {}   /* the owner's own clicks */
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a) return;
   const href = a.href || '';

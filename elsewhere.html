@@ -22,7 +22,7 @@
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/site.css?v=20261130l" />
+  <link rel="stylesheet" href="/css/site.css?v=20261203a" />
   <script>try{var d=document.documentElement,a=localStorage.getItem('tp_accent');if(/^#[0-9a-fA-F]{6}$/.test(a||''))d.style.setProperty('--accent',a);if(localStorage.getItem('tp_colour')==='1')d.classList.add('tp-colour')}catch(e){}</script>
   <script>/* show the photo chosen in the admin straight away (remembered from the last visit), not the one written in this file */
   window.tpImg=function(id){var e=document.getElementById(id);if(!e||e.getAttribute('src'))return;try{var c=JSON.parse(localStorage.getItem('tp_img_'+id)||'null');if(c&&/^https:\/\/images\.ctfassets\.net\//.test(c.u)){e.src=c.u+(c.u.indexOf('?')<0?'?':'&')+'w=1400&fm=webp&q=80';if(c.p)e.style.objectPosition=c.p;return}}catch(x){}setTimeout(function(){if(!e.getAttribute('src')){e.onload=function(){e.classList.add('is-loaded')};e.src=e.getAttribute('data-fallback')}},2500)};</script>
@@ -63,7 +63,7 @@
     </footer>
   </div>
 
-  <script src="/js/site.js?v=20261130l"></script>
+  <script src="/js/site.js?v=20261203a"></script>
   <script>
     const FIELD_LABELS = { academiaUrl: 'Academia.edu', philpeopleUrl: 'PhilPeople', researchGateUrl: 'ResearchGate', googleScholarUrl: 'Google Scholar', orcidUrl: 'ORCID', instagramUrl: 'Instagram' };
     function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } }
@@ -103,6 +103,6 @@
       } catch (e) { console.warn('Content could not be loaded', e); }
     })();
   </script>
-  <!-- Cloudflare Web Analytics (visit counter, no cookies; not on the admin) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cb8ac72160cc42dbba569e72a4083340"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Cloudflare Web Analytics (visit counter, no cookies; not on the admin, and not for the owner's own browsers) --><script>try{if(localStorage.getItem('tp_owner')!=='1'){var cfb=document.createElement('script');cfb.defer=true;cfb.src='https://static.cloudflareinsights.com/beacon.min.js';cfb.setAttribute('data-cf-beacon','{"token": "cb8ac72160cc42dbba569e72a4083340"}');document.body.appendChild(cfb)}}catch(e){}</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

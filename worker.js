@@ -161,17 +161,24 @@ async function analytics(request, env, url) {
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID)
     return json({ error: 'The analytics token is not set (CF_ANALYTICS_TOKEN).' }, 500);
 
-  const days = Math.min(90, Math.max(1, parseInt(url.searchParams.get('days')) || 30));
+  /* period: the last 24 hours (by hour) or the last N days (by day) */
+  const hourly = url.searchParams.get('range') === '24h';
+  const days = hourly ? 1 : Math.min(90, Math.max(1, parseInt(url.searchParams.get('days')) || 30));
   const to = new Date();
-  const from = new Date(to.getTime() - (days - 1) * 86400000);
+  const since24 = new Date(to.getTime() - 86400000);
+  const from = hourly ? since24 : new Date(to.getTime() - (days - 1) * 86400000);
   const d = x => x.toISOString().slice(0, 10);
-  const filter = { date_geq: d(from), date_leq: d(to) };
-
-  const f = `{ date_geq: "${filter.date_geq}", date_leq: "${filter.date_leq}" }`;
+  const iso = x => x.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const f24 = `{ datetime_geq: "${iso(since24)}", datetime_leq: "${iso(to)}" }`;
+  const f = hourly ? f24 : `{ date_geq: "${d(from)}", date_leq: "${d(to)}" }`;
+  const series = hourly
+    ? `series: rumPageloadEventsAdaptiveGroups(limit: 100, filter: ${f}, orderBy: [datetimeHour_ASC]) { count sum { visits } dimensions { datetimeHour } }`
+    : `series: rumPageloadEventsAdaptiveGroups(limit: 100, filter: ${f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }`;
   const q = `query ($acc: String!) {
     viewer { accounts(filter: { accountTag: $acc }) {
       total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f}) { count sum { visits } }
-      days: rumPageloadEventsAdaptiveGroups(limit: 100, filter: ${f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
+      last24: rumPageloadEventsAdaptiveGroups(limit: 1, filter: ${f24}) { count sum { visits } }
+      ${series}
       pages: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
       countries: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { countryName } }
       referers: rumPageloadEventsAdaptiveGroups(limit: 15, filter: ${f}, orderBy: [count_DESC]) { count sum { visits } dimensions { refererHost } }
@@ -197,6 +204,7 @@ async function analytics(request, env, url) {
   const a = (body.data && body.data.viewer && body.data.viewer.accounts && body.data.viewer.accounts[0]) || {};
   const rows = (list, key) => (list || []).map(x => ({ key: (x.dimensions || {})[key] || '', views: x.count || 0, visits: (x.sum || {}).visits || 0 }));
   const t = (a.total && a.total[0]) || {};
+  const t24 = (a.last24 && a.last24[0]) || {};
   /* link clicks counted by the site itself (D1 database "website-clicks") */
   let clicks = [];
   if (env.DB) {
@@ -209,9 +217,10 @@ async function analytics(request, env, url) {
   }
   return json({
     clicks,
-    days, from: d(from), to: d(to),
+    days, hourly, from: hourly ? iso(from) : d(from), to: hourly ? iso(to) : d(to),
     totals: { views: t.count || 0, visits: (t.sum || {}).visits || 0 },
-    byDay: rows(a.days, 'date'),
+    last24: { views: t24.count || 0, visits: (t24.sum || {}).visits || 0 },
+    byDay: rows(a.series, hourly ? 'datetimeHour' : 'date'),
     pages: rows(a.pages, 'requestPath'),
     countries: rows(a.countries, 'countryName'),
     referers: rows(a.referers, 'refererHost'),
